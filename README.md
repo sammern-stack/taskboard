@@ -19,6 +19,7 @@ not current features
 - NodeJS >=v24
 - npm >=v11
 - Git
+- Docker Desktop (running, for the local MongoDB container)
 
 ## Getting Started
 
@@ -59,6 +60,13 @@ make sure you don't commit secrets from your `.env` file
 no env variables as of right now
 
 ## Start the application
+
+Start MongoDB with Docker Desktop running. Set `MONGO_ROOT_USERNAME` and
+`MONGO_ROOT_PASSWORD` in the root `.env` file or your environment first:
+
+```bash
+npm run db:up
+```
 
 to start both the server and client you can use the following command
 
