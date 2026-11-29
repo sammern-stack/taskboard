@@ -38,10 +38,11 @@ npm install
 
 ## Environment Variables
 
-There are two `.env` files with different jobs:
+There are three `.env` files with different jobs:
 
 - The root `.env` configures Docker's MongoDB root username and password.
 - `server/.env` configures the Node.js server, including its MongoDB connection URI.
+- `server/.env.test` configures the MongoDB URI for server integration tests.
 
 Copy the root example and edit its values:
 
@@ -82,6 +83,22 @@ during development is suggested to use `NODE_ENV=development`
 
 make sure you don't commit secrets from your `.env` file
 
+### Server integration tests
+
+Copy `server/.env.test.example` to `server/.env.test` and edit `TEST_MONGODB_URI`. From the `server` directory:
+
+```bash
+cp .env.test.example .env.test
+```
+
+In PowerShell:
+
+```powershell
+copy .env.test.example .env.test
+```
+
+Use the MongoDB credentials configured in the root `.env`, URL-encode any special characters in the username and password, and keep `authSource=admin`. Point the URI to a dedicated test database, not development or production: integration tests write and delete data. An already-set `TEST_MONGODB_URI` environment variable takes precedence over the file.
+
 ### Client
 
 no env variables as of right now
@@ -110,37 +127,47 @@ npm run dev:client
 npm run dev:server
 ```
 
+### Server integration tests
+
+With Docker Desktop running and `server/.env.test` configured, start the database and run the integration tests from the repository root:
+
+```bash
+npm run db:up
+npm run test:integration:server
+```
+
 ## Available scripts
 
-| Command                       | Purpose                                               |
-| ----------------------------- | ----------------------------------------------------- |
-| `npm run dev:client`          | Start the client development server                   |
-| `npm run dev:server`          | Start the server in development mode                  |
-| `npm run dev`                 | Start client and server in development mode           |
-| `npm run build:client`        | Build the client                                      |
-| `npm run build:server`        | Build the server                                      |
-| `npm run lint:client`         | Check client code with ESLint                         |
-| `npm run lint:server`         | Check server code with ESLint                         |
-| `npm run lint`                | Check the whole repository with ESLint                |
-| `npm run lint:fix:client`     | Apply available ESLint fixes to the client            |
-| `npm run lint:fix:server`     | Apply available ESLint fixes to the server            |
-| `npm run lint:fix`            | Apply available ESLint fixes to the whole repository  |
-| `npm run typecheck:client`    | Type-check the client                                 |
-| `npm run typecheck:server`    | Type-check the server                                 |
-| `npm run test:client`         | Run client tests                                      |
-| `npm run test:server`         | Run server tests                                      |
-| `npm run format:client`       | Format client files with Prettier                     |
-| `npm run format:server`       | Format server files with Prettier                     |
-| `npm run format`              | Format the whole repository with Prettier             |
-| `npm run format:check:client` | Check client formatting without changing files        |
-| `npm run format:check:server` | Check server formatting without changing files        |
-| `npm run format:check`        | Check formatting in the whole repository              |
-| `npm run check:client`        | Run client lint, format, type, test, and build checks |
-| `npm run check:server`        | Run server lint, format, type, test, and build checks |
-| `npm run prepare`             | Set up Git hooks with Husky                           |
-| `npm run db:up`               | Start the MongoDB container                           |
-| `npm run db:down`             | Stop and remove the MongoDB container; keep its data  |
-| `npm run db:logs`             | Follow MongoDB container logs                         |
+| Command                           | Purpose                                               |
+| --------------------------------- | ----------------------------------------------------- |
+| `npm run dev:client`              | Start the client development server                   |
+| `npm run dev:server`              | Start the server in development mode                  |
+| `npm run dev`                     | Start client and server in development mode           |
+| `npm run build:client`            | Build the client                                      |
+| `npm run build:server`            | Build the server                                      |
+| `npm run lint:client`             | Check client code with ESLint                         |
+| `npm run lint:server`             | Check server code with ESLint                         |
+| `npm run lint`                    | Check the whole repository with ESLint                |
+| `npm run lint:fix:client`         | Apply available ESLint fixes to the client            |
+| `npm run lint:fix:server`         | Apply available ESLint fixes to the server            |
+| `npm run lint:fix`                | Apply available ESLint fixes to the whole repository  |
+| `npm run typecheck:client`        | Type-check the client                                 |
+| `npm run typecheck:server`        | Type-check the server                                 |
+| `npm run test:client`             | Run client tests                                      |
+| `npm run test:server`             | Run server tests                                      |
+| `npm run test:integration:server` | Run server integration tests (requires MongoDB)       |
+| `npm run format:client`           | Format client files with Prettier                     |
+| `npm run format:server`           | Format server files with Prettier                     |
+| `npm run format`                  | Format the whole repository with Prettier             |
+| `npm run format:check:client`     | Check client formatting without changing files        |
+| `npm run format:check:server`     | Check server formatting without changing files        |
+| `npm run format:check`            | Check formatting in the whole repository              |
+| `npm run check:client`            | Run client lint, format, type, test, and build checks |
+| `npm run check:server`            | Run server lint, format, type, test, and build checks |
+| `npm run prepare`                 | Set up Git hooks with Husky                           |
+| `npm run db:up`                   | Start the MongoDB container                           |
+| `npm run db:down`                 | Stop and remove the MongoDB container; keep its data  |
+| `npm run db:logs`                 | Follow MongoDB container logs                         |
 
 ## Contributing
 
