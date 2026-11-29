@@ -21,6 +21,7 @@
     "typecheck:server": "npm run typecheck -w server",
     "test:client": "npm run test -w client",
     "test:server": "npm run test -w server",
+    "test:integration:server": "npm run test:integration -w server",
     "format:client": "prettier --write client",
     "format:server": "prettier --write server",
     "format": "prettier --write .",
