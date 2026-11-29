@@ -18,7 +18,7 @@ describe('board routes', () => {
     app.use(express.json())
     service = createBoardService(createFakeBoardRepository())
     const routes = createBoardRouter(service)
-    app.use('/api/v1', routes)
+    app.use('/api/v1/boards', routes)
     app.use(errorHandler)
   })
 
