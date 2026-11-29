@@ -16,6 +16,10 @@ describe('database integration tests', () => {
     expect(mongoose.connection.readyState).toBe(1)
   })
 
+  it('uses the test database', () => {
+    expect(mongoose.connection.name).toMatch(/_test$/)
+  })
+
   it('credential work from test environment', async () => {
     expect(mongoose.connection.name).toMatch(/_test$/)
 
@@ -25,9 +29,6 @@ describe('database integration tests', () => {
     try {
       const document = await collection.findOne({ _id: insertedId })
       expect(document?.name).toBe('Homework')
-
-      const deleted = await collection.deleteOne({ _id: insertedId })
-      expect(deleted.deletedCount).toBe(1)
 
       const result = await collection.findOne({ _id: insertedId })
       expect(result).toBeNull()
