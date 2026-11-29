@@ -9,7 +9,8 @@ export default defineConfig({
       NODE_ENV: 'test',
       PORT: '4000',
       MONGODB_URI: 'mongodb://127.0.0.1:27017/taskboard_test',
-      JWT_SECRET: 'test-secret-at-least-32-characters-long'
+      JWT_SECRET: 'test-secret-at-least-32-characters-long',
+      LOG_LEVEL: 'silent'
     }
   }
 })

@@ -20,7 +20,8 @@ export default defineConfig({
       NODE_ENV: 'test',
       PORT: '4000',
       MONGODB_URI: testMongoUri,
-      JWT_SECRET: 'test-secret-at-least-32-characters-long'
+      JWT_SECRET: 'test-secret-at-least-32-characters-long',
+      LOG_LEVEL: 'silent'
     }
   }
 })
