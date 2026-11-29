@@ -1,14 +1,15 @@
-/// <reference types="node" />
-
-import process from 'node:process'
-import { defineConfig } from 'vitest/config'
-
 process.loadEnvFile('.env.test')
 
-const testMongoUri = process.env.TEST_MONGODB_URI
+import { defineConfig } from 'vitest/config'
+
+const testMongoUri = process.env.TEST_MONGODB_URIg
 
 if (!testMongoUri) {
   throw new Error('TEST_MONGODB_URI is required for integration tests')
+}
+
+if (!new URL(testMongoUri).pathname.endsWith('_test')) {
+  throw new Error('TEST_MONGODB_URI database name must end with _test')
 }
 
 export default defineConfig({
