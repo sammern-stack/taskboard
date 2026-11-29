@@ -83,15 +83,35 @@ npm run dev:server
 
 ## Available scripts
 
-| Command                   | Purpose                                     |
-| ------------------------- | ------------------------------------------- |
-| `npm run dev`             | Start client and server in development mode |
-| `npm run lint`            | Check code with ESLint                      |
-| `npm run lint:fix`        | Apply available ESLint fixes                |
-| `npm run format`          | Format files with Prettier                  |
-| `npm run format:check`    | Check formatting without changing files     |
-| `npm run build -w client` | Build the client                            |
-| `npm run build -w server` | Build the server                            |
+| Command                       | Purpose                                               |
+| ----------------------------- | ----------------------------------------------------- |
+| `npm run dev:client`          | Start the client development server                   |
+| `npm run dev:server`          | Start the server in development mode                  |
+| `npm run dev`                 | Start client and server in development mode           |
+| `npm run build:client`        | Build the client                                      |
+| `npm run build:server`        | Build the server                                      |
+| `npm run lint:client`         | Check client code with ESLint                         |
+| `npm run lint:server`         | Check server code with ESLint                         |
+| `npm run lint`                | Check the whole repository with ESLint                |
+| `npm run lint:fix:client`     | Apply available ESLint fixes to the client            |
+| `npm run lint:fix:server`     | Apply available ESLint fixes to the server            |
+| `npm run lint:fix`            | Apply available ESLint fixes to the whole repository  |
+| `npm run typecheck:client`    | Type-check the client                                 |
+| `npm run typecheck:server`    | Type-check the server                                 |
+| `npm run test:client`         | Run client tests                                      |
+| `npm run test:server`         | Run server tests                                      |
+| `npm run format:client`       | Format client files with Prettier                     |
+| `npm run format:server`       | Format server files with Prettier                     |
+| `npm run format`              | Format the whole repository with Prettier             |
+| `npm run format:check:client` | Check client formatting without changing files        |
+| `npm run format:check:server` | Check server formatting without changing files        |
+| `npm run format:check`        | Check formatting in the whole repository              |
+| `npm run check:client`        | Run client lint, format, type, test, and build checks |
+| `npm run check:server`        | Run server lint, format, type, test, and build checks |
+| `npm run prepare`             | Set up Git hooks with Husky                           |
+| `npm run db:up`               | Start the MongoDB container                           |
+| `npm run db:down`             | Stop the MongoDB container                            |
+| `npm run db:logs`             | Follow MongoDB container logs                         |
 
 ## Contributing
 
