@@ -38,9 +38,36 @@ npm install
 
 ## Environment Variables
 
+There are two `.env` files with different jobs:
+
+- The root `.env` configures Docker's MongoDB root username and password.
+- `server/.env` configures the Node.js server, including its MongoDB connection URI.
+
+Copy the root example and edit its values:
+
+```bash
+cp .env.example .env
+```
+
+In PowerShell, use:
+
+```powershell
+copy .env.example .env
+```
+
 ### Server
 
-make sure you copy the content of `server/.env.example` to your `server/.env`
+Copy `server/.env.example` to `server/.env` as well, then edit its values. Use the same command from the `server` directory:
+
+```bash
+cp .env.example .env
+```
+
+Or, in PowerShell from the `server` directory:
+
+```powershell
+copy .env.example .env
+```
 
 env variables must follow the format:
 
@@ -67,6 +94,8 @@ Start MongoDB with Docker Desktop running. Set `MONGO_ROOT_USERNAME` and
 ```bash
 npm run db:up
 ```
+
+MongoDB is exposed on `localhost:27018`. Its data is stored in a Docker volume and survives container restarts. Avoid `docker compose down -v` unless you intend to delete that data.
 
 to start both the server and client you can use the following command
 
@@ -110,7 +139,7 @@ npm run dev:server
 | `npm run check:server`        | Run server lint, format, type, test, and build checks |
 | `npm run prepare`             | Set up Git hooks with Husky                           |
 | `npm run db:up`               | Start the MongoDB container                           |
-| `npm run db:down`             | Stop the MongoDB container                            |
+| `npm run db:down`             | Stop and remove the MongoDB container; keep its data  |
 | `npm run db:logs`             | Follow MongoDB container logs                         |
 
 ## Contributing
