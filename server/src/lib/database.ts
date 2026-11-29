@@ -17,6 +17,6 @@ mongoose.connection.on('reconnected', () => {
   logger.info('Database was reconnected')
 })
 
-mongoose.connection.on('error', () => {
-  logger.error('Database had an error')
+mongoose.connection.on('error', (err) => {
+  logger.error({ err }, 'Database had an error')
 })

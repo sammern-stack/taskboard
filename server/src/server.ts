@@ -1,6 +1,6 @@
 import app from './app.js'
 import { env } from './config/env.js'
-import { connectDatabase } from './lib/database.js'
+import { connectDatabase, disconnectDatabase } from './lib/database.js'
 import { logger } from './lib/logger.js'
 
 const startServer = async () => {
@@ -25,19 +25,25 @@ const startServer = async () => {
     if (isShuttingDown) return
     isShuttingDown = true
 
-    logger.info({ signal }, 'Shutting down')
+    logger.info({ signal }, 'Shutting down...')
 
     const timeout = setTimeout(() => {
-      logger.fatal('Shutting timed out; forcing exit')
+      logger.fatal('Shutdown timed out; forcing exit')
       process.exit(1)
     }, 10_000)
 
-    server.close((error) => {
+    server.close(async (error) => {
       clearTimeout(timeout)
 
       if (error) {
         logger.error({ err: error }, 'Error while closing server')
         process.exit(1)
+      }
+
+      try {
+        await disconnectDatabase()
+      } catch (err) {
+        logger.error({ err }, 'Error occurred while db was disconnecting')
       }
 
       logger.info('Server closed')
