@@ -1,8 +1,20 @@
 import app from './app.js'
 import { env } from './config/env.js'
+import { connectDatabase } from './lib/database.js'
 import { logger } from './lib/logger.js'
 
-const startServer = () => {
+const startServer = async () => {
+  try {
+    const conn = await connectDatabase(env.MONGODB_URI)
+    logger.info(
+      { host: conn.connection.host, db: conn.connection.name },
+      'Database connected'
+    )
+  } catch (err) {
+    logger.fatal({ err }, 'Error occurred when connecting to db, Exiting...')
+    process.exit(1)
+  }
+
   const server = app.listen(env.PORT, () =>
     logger.info({ port: env.PORT }, 'Server is listening')
   )
