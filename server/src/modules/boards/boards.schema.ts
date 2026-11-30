@@ -8,7 +8,7 @@ const MONGODB_ID = /^[0-9a-fA-F]{24}$/
 
 export const createBoardSchema = z.strictObject({
   name: z.string().trim().min(1).max(BOARD_NAME_MAX_LENGTH),
-  description: z.string().max(BOARD_DESC_MAX_LENGTH).optional()
+  description: z.string().trim().max(BOARD_DESC_MAX_LENGTH).optional()
 })
 
 export const updateBoardSchema = createBoardSchema
