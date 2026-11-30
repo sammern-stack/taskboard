@@ -1,10 +1,14 @@
 import { z } from 'zod'
+import {
+  BOARD_DESC_MAX_LENGTH,
+  BOARD_NAME_MAX_LENGTH
+} from './boards.constants.js'
 
 const MONGODB_ID = /^[0-9a-fA-F]{24}$/
 
 export const createBoardSchema = z.strictObject({
-  name: z.string().trim().min(1).max(100),
-  description: z.string().max(500).optional()
+  name: z.string().trim().min(1).max(BOARD_NAME_MAX_LENGTH),
+  description: z.string().max(BOARD_DESC_MAX_LENGTH).optional()
 })
 
 export const updateBoardSchema = createBoardSchema
