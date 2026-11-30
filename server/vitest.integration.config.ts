@@ -2,7 +2,7 @@ process.loadEnvFile('.env.test')
 
 import { defineConfig } from 'vitest/config'
 
-const testMongoUri = process.env.TEST_MONGODB_URIg
+const testMongoUri = process.env.TEST_MONGODB_URI
 
 if (!testMongoUri) {
   throw new Error('TEST_MONGODB_URI is required for integration tests')

@@ -4,13 +4,8 @@ import { env } from '../config/env.js'
 import mongoose from 'mongoose'
 
 describe('database integration tests', () => {
-  beforeAll(async () => {
-    await connectDatabase(env.MONGODB_URI)
-  })
-
-  afterAll(async () => {
-    await disconnectDatabase()
-  })
+  beforeAll(async () => await connectDatabase(env.MONGODB_URI))
+  afterAll(async () => await disconnectDatabase())
 
   it('Database is connected', () => {
     expect(mongoose.connection.readyState).toBe(1)
@@ -29,9 +24,6 @@ describe('database integration tests', () => {
     try {
       const document = await collection.findOne({ _id: insertedId })
       expect(document?.name).toBe('Homework')
-
-      const result = await collection.findOne({ _id: insertedId })
-      expect(result).toBeNull()
     } finally {
       await collection.deleteOne({ _id: insertedId })
     }
