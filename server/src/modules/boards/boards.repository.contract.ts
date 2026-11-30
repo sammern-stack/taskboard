@@ -70,10 +70,20 @@ export async function runBoardRepositoryContract(
       expect(await context.repository.findById(board.id)).toEqual(updated)
     })
 
-    it('returns null when updating an unknown id', async () => {
+    it('returns null when trying to access a board with a malformed-id', async () => {
+      await context.repository.create({ name: 'Homework' })
+      expect(await context.repository.findById('malformed-id')).toBeNull()
+    })
+
+    it('returns null when trying to update with a malformed id', async () => {
       expect(
-        await context.repository.update('unknown-id', { name: 'Assignment' })
+        await context.repository.update('malformed-id', { name: 'Assignment' })
       ).toBeNull()
+    })
+
+    it('returns false when trying to delete with a malformed-id', async () => {
+      await context.repository.create({ name: 'Homework' })
+      expect(await context.repository.delete('malformed-id')).toBe(false)
     })
 
     it('deletes a board and returns false when deleting it again', async () => {
