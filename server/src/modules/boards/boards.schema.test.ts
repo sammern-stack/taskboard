@@ -26,6 +26,14 @@ describe('validate using createBoardSchema', () => {
     expect(result.data).toEqual({ name: 'Paul' })
   })
 
+  it('trims whitespace around the description', () => {
+    const result = createBoardSchema.parse({
+      name: 'Homework',
+      description: '  hi  '
+    })
+    expect(result.description).toBe('hi')
+  })
+
   it.each(invalidStringValues)(
     'empty value or just spaces should fail %s',
     (_description, current) => {
@@ -110,6 +118,11 @@ describe('validate using updateBoardSchema', () => {
     const result = updateBoardSchema.safeParse(updates)
     expect(result.success).toBeTruthy()
     expect(result.data).toEqual({ name: 'Paul' })
+  })
+
+  it('trims whitespace around the description', () => {
+    const result = updateBoardSchema.parse({ description: '  hi  ' })
+    expect(result.description).toBe('hi')
   })
 
   it.each(invalidStringValues)(
