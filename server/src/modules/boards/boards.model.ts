@@ -24,5 +24,5 @@ const boardSchema = new mongoose.Schema(
   }
 )
 
-export const BoardModel = mongoose.model('board', boardSchema)
+export const BoardModel = mongoose.model('Board', boardSchema)
 export type BoardDocument = mongoose.InferSchemaType<typeof boardSchema>

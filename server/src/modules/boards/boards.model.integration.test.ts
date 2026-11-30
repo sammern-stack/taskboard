@@ -99,7 +99,7 @@ describe('integration tests for board model', () => {
       { returnDocument: 'after', runValidators: true }
     )
     expect(updated).not.toBeNull()
-    expect(updated!.updatedAt.getTime()).toBeGreaterThanOrEqual(
+    expect(updated!.updatedAt.getTime()).toBeGreaterThan(
       newBoard.updatedAt.getTime()
     )
     expect(updated!.createdAt).toEqual(newBoard.createdAt)
