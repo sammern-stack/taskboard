@@ -3,6 +3,7 @@ import request from 'supertest'
 import express from 'express'
 import app from './app.js'
 import { errorHandler } from './shared/middleware/errorHandler.js'
+import { ServiceUnavailableError } from './shared/errors/customErrors.js'
 
 describe('GET /api/health', () => {
   it('api status is ok with 200 code', async () => {
@@ -44,10 +45,40 @@ describe('Plain Error responses', () => {
 
     const res = await request(testApp).get('/error')
     expect(res.status).toBe(500)
+    expect(res.headers['retry-after']).toBeUndefined()
     expect(res.body.error).toMatchObject({
       code: 'INTERNAL_SERVER_ERROR',
       message: 'Unknown Error'
     })
+  })
+})
+
+describe('Service unavailable responses', () => {
+  it('sets a default retry interval for a 503 error', async () => {
+    const testApp = express()
+
+    testApp.get('/error', () => {
+      throw new ServiceUnavailableError('Service unavailable')
+    })
+    testApp.use(errorHandler)
+
+    const res = await request(testApp).get('/error')
+    expect(res.status).toBe(503)
+    expect(res.headers['retry-after']).toBe('60')
+  })
+
+  it('preserves an existing retry interval for a 503 error', async () => {
+    const testApp = express()
+
+    testApp.get('/error', (_req, res) => {
+      res.set('Retry-After', '120')
+      throw new ServiceUnavailableError('Service unavailable')
+    })
+    testApp.use(errorHandler)
+
+    const res = await request(testApp).get('/error')
+    expect(res.status).toBe(503)
+    expect(res.headers['retry-after']).toBe('120')
   })
 })
 

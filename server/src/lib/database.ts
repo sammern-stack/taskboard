@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import { logger } from './logger.js'
+import { ServiceUnavailableError } from '../shared/errors/customErrors.js'
 
 export async function connectDatabase(uri: string) {
   return mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 })
@@ -18,6 +19,40 @@ export async function isDatabaseReady() {
     return true
   } catch {
     return false
+  }
+}
+
+const unavailableErrorNames = new Set([
+  'MongoServerSelectionError',
+  'MongooseServerSelectionError',
+  'MongoNetworkError',
+  'MongoNetworkTimeoutError'
+])
+
+export function isDatabaseUnavailableError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+
+  return (
+    unavailableErrorNames.has(error.name) ||
+    (error.name === 'MongooseError' &&
+      error.message.includes('buffering timed out'))
+  )
+}
+
+export async function withDatabaseErrorHandling<T>(
+  operation: () => Promise<T>
+): Promise<T> {
+  try {
+    return await operation()
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      logger.warn({ err: error }, 'Database unavailable')
+      throw new ServiceUnavailableError(
+        'The service is temporarily unavailable'
+      )
+    }
+
+    throw error
   }
 }
 
