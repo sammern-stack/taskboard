@@ -93,5 +93,9 @@ export const errorHandler = (
     logger.error({ statusCode }, 'Unhandled internal server error')
   }
 
+  if (statusCode === 503 && !res.hasHeader('Retry-After')) {
+    res.set('Retry-After', '5')
+  }
+
   res.status(statusCode).json({ error: err })
 }

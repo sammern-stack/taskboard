@@ -1,3 +1,4 @@
+import { withDatabaseErrorHandling } from '../../lib/database.js'
 import { BoardModel, type BoardDocument } from './boards.model.js'
 import type { Board, BoardRepository } from './boards.types.js'
 import mongoose from 'mongoose'
@@ -16,33 +17,38 @@ const normalizeBoard = (board: MongooseBoard): Board => ({
 })
 
 export const createMongoBoardRepository = (): BoardRepository => ({
-  create: async (board) => {
-    const doc = await BoardModel.create(board)
-    return normalizeBoard(doc.toObject())
-  },
-  findAll: async () => {
-    const docs = await BoardModel.find().sort({ createdAt: 1, _id: 1 }).lean()
-    return docs.map(normalizeBoard)
-  },
-  findById: async (id) => {
-    if (!isValidId(id)) return null
+  create: (board) =>
+    withDatabaseErrorHandling(async () => {
+      const doc = await BoardModel.create(board)
+      return normalizeBoard(doc.toObject())
+    }),
+  findAll: () =>
+    withDatabaseErrorHandling(async () => {
+      const docs = await BoardModel.find().sort({ createdAt: 1, _id: 1 }).lean()
+      return docs.map(normalizeBoard)
+    }),
+  findById: (id) =>
+    withDatabaseErrorHandling(async () => {
+      if (!isValidId(id)) return null
 
-    const doc = await BoardModel.findById(id).lean()
-    return doc ? normalizeBoard(doc) : null
-  },
-  update: async (id, updates) => {
-    if (!isValidId(id)) return null
+      const doc = await BoardModel.findById(id).lean()
+      return doc ? normalizeBoard(doc) : null
+    }),
+  update: (id, updates) =>
+    withDatabaseErrorHandling(async () => {
+      if (!isValidId(id)) return null
 
-    const doc = await BoardModel.findByIdAndUpdate(id, updates, {
-      returnDocument: 'after',
-      runValidators: true
-    }).lean()
+      const doc = await BoardModel.findByIdAndUpdate(id, updates, {
+        returnDocument: 'after',
+        runValidators: true
+      }).lean()
 
-    return doc ? normalizeBoard(doc) : null
-  },
-  delete: async (id) => {
-    if (!isValidId(id)) return false
-    const deleted = await BoardModel.deleteOne({ _id: id })
-    return deleted.deletedCount === 1
-  }
+      return doc ? normalizeBoard(doc) : null
+    }),
+  delete: (id) =>
+    withDatabaseErrorHandling(async () => {
+      if (!isValidId(id)) return false
+      const deleted = await BoardModel.deleteOne({ _id: id })
+      return deleted.deletedCount === 1
+    })
 })
