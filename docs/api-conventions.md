@@ -16,6 +16,15 @@ Successful board responses use the envelope `{ "data": ... }`, where `data` is a
 
 Invalid input returns 400 Bad Request; a valid ID for a missing board returns 404 Not Found.
 
+## Health endpoints
+
+| Method | Endpoint      | Success | Failure                 | Body                                                                            |
+| ------ | ------------- | ------- | ----------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/health` | 200 OK  | -                       | `{ "status": "ok" }`                                                            |
+| GET    | `/api/ready`  | 200 OK  | 503 Service Unavailable | `{ "status": "ok" \| "unavailable", "checks": { "database": "up" \| "down" } }` |
+
+**Liveness** (`/api/health`) only says the process is running and able to answer, so it never touches the database. **Readiness** (`/api/ready`) says the server can do useful work, so it pings MongoDB and returns 503 if the database is down, rejects, or does not answer within the timeout. Orchestrators restart on failed liveness and stop routing traffic on failed readiness. Both responses send `Cache-Control: no-store` and never include error details.
+
 ## Error responses
 
 Errors use a JSON envelope with an `error` property:
