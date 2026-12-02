@@ -127,6 +127,8 @@ npm run dev:client
 npm run dev:server
 ```
 
+The interactive API documentation is available at `http://localhost:4000/api/docs` during development (and is disabled in production).
+
 ### Server integration tests
 
 With Docker Desktop running and `server/.env.test` configured, start the database and run the integration tests from the repository root:
