@@ -1,6 +1,7 @@
 import type { OpenAPIV3, OpenAPIV3_1 } from 'openapi-types'
 import { z } from 'zod'
 import {
+  boardEnvelopeSchema,
   boardListEnvelopeSchema,
   boardResponseSchema
 } from '../modules/boards/boards.responses.js'
@@ -18,7 +19,7 @@ import {
 
 const toOpenApiSchema = (
   schema: z.ZodType,
-  io: 'input' | 'output' = 'input'
+  io: 'input' | 'output' = 'output'
 ) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { $schema, ...result } = z.toJSONSchema(schema, { io })
@@ -39,11 +40,7 @@ const boardResponse = {
   description: 'A board',
   content: {
     'application/json': {
-      schema: {
-        type: 'object',
-        required: ['data'],
-        properties: { data: { $ref: '#/components/schemas/Board' } }
-      }
+      schema: { $ref: '#/components/schemas/BoardEnvelope' }
     }
   }
 } satisfies OpenAPIV3_1.ResponseObject
@@ -85,8 +82,9 @@ export const buildOpenApiDocument = (): OpenAPIV3_1.Document => ({
   components: {
     schemas: {
       Board: toOpenApiSchema(boardResponseSchema),
+      BoardEnvelope: toOpenApiSchema(boardEnvelopeSchema),
+      BoardListEnvelope: toOpenApiSchema(boardListEnvelopeSchema),
       Error: toOpenApiSchema(errorResponseSchema),
-      PaginationMeta: toOpenApiSchema(boardListEnvelopeSchema.shape.meta),
       CreateBoard: toOpenApiSchema(createBoardSchema, 'input'),
       UpdateBoard: {
         ...toOpenApiSchema(updateBoardSchema, 'input'),
@@ -128,17 +126,7 @@ export const buildOpenApiDocument = (): OpenAPIV3_1.Document => ({
             description: 'A page of boards',
             content: {
               'application/json': {
-                schema: {
-                  type: 'object',
-                  required: ['data', 'meta'],
-                  properties: {
-                    data: {
-                      type: 'array',
-                      items: { $ref: '#/components/schemas/Board' }
-                    },
-                    meta: { $ref: '#/components/schemas/PaginationMeta' }
-                  }
-                }
+                schema: { $ref: '#/components/schemas/BoardListEnvelope' }
               }
             }
           },
