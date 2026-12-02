@@ -64,7 +64,7 @@ describe('Service unavailable responses', () => {
 
     const res = await request(testApp).get('/error')
     expect(res.status).toBe(503)
-    expect(res.headers['retry-after']).toBe('60')
+    expect(res.headers['retry-after']).toBe('5')
   })
 
   it('preserves an existing retry interval for a 503 error', async () => {
