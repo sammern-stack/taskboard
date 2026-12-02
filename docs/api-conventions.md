@@ -47,6 +47,10 @@ Pagination query parameters are validated against the `listBoardsQuerySchema`. I
 
 Invalid input returns 400 Bad Request; a valid ID for a missing board returns 404 Not Found.
 
+## Interactive API documentation
+
+Outside production, the OpenAPI document is available at `/api/docs/openapi.json` and the interactive Swagger UI at `/api/docs`. Both routes are unavailable in production.
+
 ## Health endpoints
 
 | Method | Endpoint      | Success | Failure                 | Body                                                                            |
