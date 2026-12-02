@@ -1,6 +1,6 @@
 import { describe, it, expect, expectTypeOf } from 'vitest'
-import { parseEnv } from '../schemas/envSchema.js'
-import type { ParsedEnv } from '../schemas/envSchema.js'
+import { parseEnv } from '../shared/schemas/envSchema.js'
+import type { ParsedEnv } from '../shared/schemas/envSchema.js'
 
 describe('ensure env variables are valid', () => {
   it('valid input should return typed object', () => {

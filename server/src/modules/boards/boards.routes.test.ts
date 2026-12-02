@@ -7,6 +7,11 @@ import { errorHandler } from '../../shared/middleware/errorHandler.js'
 import { createFakeBoardRepository } from './boards.repository.fake.js'
 import { createBoardService, type BoardService } from './boards.service.js'
 import { createBoardRouter } from './boards.routes.js'
+import {
+  boardEnvelopeSchema,
+  boardListEnvelopeSchema
+} from './boards.responses.js'
+import { errorResponseSchema } from '../../shared/schemas/error.response.js'
 
 describe('board routes', () => {
   let app: Express
@@ -34,6 +39,7 @@ describe('board routes', () => {
       const res = await request(app).post(BASE_URL).send({ name: 'Homework' })
 
       expect(res.status).toBe(201)
+      expect(boardEnvelopeSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.data).toMatchObject({ name: 'Homework' })
 
       const { createdAt } = res.body.data
@@ -46,6 +52,7 @@ describe('board routes', () => {
         const res = await request(app).post(BASE_URL).send({ name: '' })
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
         expect(res.body.error).toHaveProperty('details')
       })
@@ -56,6 +63,7 @@ describe('board routes', () => {
           .send({ name: 'Homework', user: 'Paul' })
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
       })
 
@@ -66,6 +74,7 @@ describe('board routes', () => {
           .send("{ name: 'Paul' ")
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('INVALID_JSON')
       })
     })
@@ -73,7 +82,7 @@ describe('board routes', () => {
     it('after POST the board will be to the next GET', async () => {
       const board = await request(app).post(BASE_URL).send({ name: 'Homework' })
       const boards = await request(app).get(BASE_URL)
-      expect(boards.body.data.items).toEqual([board.body.data])
+      expect(boards.body.data).toEqual([board.body.data])
     })
   })
 
@@ -84,7 +93,9 @@ describe('board routes', () => {
       const board3 = await service.createBoard({ name: 'Groceries' })
 
       const res = await request(app).get(BASE_URL)
-      expect(res.body.data.items).toEqual(
+      expect(res.status).toBe(200)
+      expect(boardListEnvelopeSchema.safeParse(res.body).success).toBe(true)
+      expect(res.body.data).toEqual(
         [board1, board2, board3].map((board) => ({
           ...board,
           createdAt: board.createdAt.toISOString(),
@@ -95,14 +106,20 @@ describe('board routes', () => {
 
     it('if no boards exists returns an empty array', async () => {
       const res = await request(app).get(BASE_URL)
-      expect(res.body.data.items).toEqual([])
+      expect(res.status).toBe(200)
+      expect(boardListEnvelopeSchema.safeParse(res.body).success).toBe(true)
+      expect(res.body.data).toEqual([])
     })
 
     it('if called with empty query returns the meta object with page 1 and limit 20', async () => {
       const res = await request(app).get(BASE_URL)
-      expect(res.body.data.meta).toEqual({
+      expect(res.status).toBe(200)
+      expect(boardListEnvelopeSchema.safeParse(res.body).success).toBe(true)
+      expect(res.body.meta).toEqual({
         page: 1,
-        limit: 20
+        limit: 20,
+        total: 0,
+        totalPages: 0
       })
     })
 
@@ -114,8 +131,10 @@ describe('board routes', () => {
       await createBoard()
 
       const res = await request(app).get(`${BASE_URL}?page=2&limit=2`)
-      expect(res.body.data.items).toEqual([board3, board4])
-      expect(res.body.data.meta).toMatchObject({
+      expect(res.status).toBe(200)
+      expect(boardListEnvelopeSchema.safeParse(res.body).success).toBe(true)
+      expect(res.body.data).toEqual([board3, board4])
+      expect(res.body.meta).toMatchObject({
         total: 5,
         totalPages: 3
       })
@@ -127,6 +146,7 @@ describe('board routes', () => {
 
       const res = await request(app).get(`${BASE_URL}?page=99`)
       expect(res.status).toBe(200)
+      expect(boardListEnvelopeSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.data).toEqual([])
     })
 
@@ -139,6 +159,7 @@ describe('board routes', () => {
       ])('%s', async (_description, query) => {
         const res = await request(app).get(`${BASE_URL}${query}`)
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
       })
     })
@@ -149,6 +170,7 @@ describe('board routes', () => {
       const board = await service.createBoard({ name: 'Homework' })
       const res = await request(app).get(`${BASE_URL}/${board.id}`)
       expect(res.status).toBe(200)
+      expect(boardEnvelopeSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.data).toEqual({
         ...board,
         updatedAt: board.updatedAt.toISOString(),
@@ -160,6 +182,7 @@ describe('board routes', () => {
       const unknownId = randomBytes(12).toString('hex')
       const res = await request(app).get(`${BASE_URL}/${unknownId}`)
       expect(res.status).toBe(404)
+      expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.error.code).toBe('NOT_FOUND_ERROR')
     })
 
@@ -167,6 +190,7 @@ describe('board routes', () => {
       const spy = vi.spyOn(service, 'getBoard')
       const res = await request(app).get(`${BASE_URL}/an-invalid-id`)
       expect(res.status).toBe(400)
+      expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.error.code).toBe('VALIDATION_ERROR')
       expect(spy).not.toHaveBeenCalled()
     })
@@ -181,6 +205,7 @@ describe('board routes', () => {
         .send({ name: 'Project' })
 
       expect(res.status).toBe(200)
+      expect(boardEnvelopeSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.data.name).toBe('Project')
       expect(res.body.data.description).toBe(board.description)
     })
@@ -195,7 +220,7 @@ describe('board routes', () => {
       const boards = await request(app).get(BASE_URL)
 
       expect(boards.status).toBe(200)
-      expect(boards.body.data.items).toEqual([res.body.data])
+      expect(boards.body.data).toEqual([res.body.data])
     })
 
     describe('returns 400 when', () => {
@@ -205,6 +230,7 @@ describe('board routes', () => {
         const res = await request(app).patch(`${BASE_URL}/${board.id}`).send({})
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
       })
 
@@ -216,6 +242,7 @@ describe('board routes', () => {
           .send({ name: '' })
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
       })
 
@@ -227,6 +254,7 @@ describe('board routes', () => {
           .send({ name: 'Homework', unknownField: 'something' })
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
       })
 
@@ -238,6 +266,7 @@ describe('board routes', () => {
           .send({ name: 'Project' })
 
         expect(res.status).toBe(400)
+        expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
         expect(res.body.error.code).toBe('VALIDATION_ERROR')
       })
     })
@@ -251,6 +280,7 @@ describe('board routes', () => {
         .send({ name: 'Project' })
 
       expect(res.status).toBe(404)
+      expect(errorResponseSchema.safeParse(res.body).success).toBe(true)
       expect(res.body.error.code).toBe('NOT_FOUND_ERROR')
     })
   })
@@ -274,7 +304,7 @@ describe('board routes', () => {
       expect(getBoard.status).toBe(404)
 
       const boards = await request(app).get(BASE_URL)
-      expect(boards.body.data.items).toEqual([])
+      expect(boards.body.data).toEqual([])
     })
 
     it('malformed id returns 400', async () => {
