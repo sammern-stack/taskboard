@@ -5,7 +5,8 @@ import { validate } from '../../shared/middleware/validate.js'
 import {
   boardIdParamSchema,
   createBoardSchema,
-  updateBoardSchema
+  updateBoardSchema,
+  listBoardsQuerySchema
 } from './boards.schema.js'
 
 export function createBoardRouter(service: BoardService) {
@@ -15,7 +16,7 @@ export function createBoardRouter(service: BoardService) {
   router
     .route('/')
     .post(validate(createBoardSchema), controller.create)
-    .get(controller.list)
+    .get(validate(listBoardsQuerySchema, 'query'), controller.list)
 
   router
     .route('/:id')

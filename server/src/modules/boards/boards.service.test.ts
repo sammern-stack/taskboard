@@ -26,12 +26,14 @@ describe('board services', () => {
     expect(newBoard.createdAt).toBeInstanceOf(Date)
 
     const list = await service.listBoards()
-    expect(list).toContainEqual(newBoard)
+    expect(list.items).toContainEqual(newBoard)
   })
 
   it('listBoards returns empty array if no board was created', async () => {
-    const list = await service.listBoards()
-    expect(list).toEqual([])
+    const result = await service.listBoards()
+    expect(result.items).toEqual([])
+    expect(result.total).toBe(0)
+    expect(result.totalPages).toBe(0)
   })
 
   it('listBoards returns boards in creation order', async () => {
@@ -39,12 +41,43 @@ describe('board services', () => {
     await service.createBoard({ name: 'Groceries' })
     await service.createBoard({ name: 'DailyRoutine' })
 
-    const list = await service.listBoards()
-    expect(list.map((item: Board) => item.name)).toEqual([
+    const result = await service.listBoards()
+    expect(result.items.map((item: Board) => item.name)).toEqual([
       'Homework',
       'Groceries',
       'DailyRoutine'
     ])
+  })
+
+  it('with 25 boards in the fake, { page: 1, limit: 10 } returns 10 items, total: 25 and totalPages: 3', async () => {
+    for (let i = 1; i <= 25; i++) {
+      await service.createBoard({ name: `Board ${i}` })
+    }
+
+    const result = await service.listBoards({ page: 1, limit: 10 })
+    expect(result.items).toHaveLength(10)
+    expect(result.total).toBe(25)
+    expect(result.totalPages).toBe(3)
+    expect(result.page).toBe(1)
+    expect(result.limit).toBe(10)
+  })
+
+  it('with no boards, totalPages is 0 and items is []', async () => {
+    const result = await service.listBoards({ page: 1, limit: 10 })
+    expect(result.items).toEqual([])
+    expect(result.totalPages).toBe(0)
+    expect(result.total).toBe(0)
+  })
+
+  it('the result includes the page and limit it was asked for', async () => {
+    for (let i = 1; i <= 15; i++) {
+      await service.createBoard({ name: `Board ${i}` })
+    }
+
+    const result = await service.listBoards({ page: 2, limit: 5 })
+    expect(result.page).toBe(2)
+    expect(result.limit).toBe(5)
+    expect(result.items).toHaveLength(5)
   })
 
   it('getBoard should return the board from a valid id', async () => {
@@ -89,7 +122,7 @@ describe('board services', () => {
     await service.updateBoard(board.id, { name: 'Assignment' })
 
     const list = await service.listBoards()
-    expect(list).toContainEqual({
+    expect(list.items).toContainEqual({
       id: expect.stringMatching(/^[0-9a-fA-F]{24}$/),
       name: 'Assignment',
       description: 'Complete my homework',
@@ -167,7 +200,7 @@ describe('board services', () => {
     await service.createBoard({ name: 'Homework2' })
     await service.deleteBoard(board1.id)
     const list = await service.listBoards()
-    expect(list.map((item) => item.name)).toEqual(['Homework2'])
+    expect(list.items.map((item) => item.name)).toEqual(['Homework2'])
   })
 
   it('unknown id when deleteBoard should throw', async () => {

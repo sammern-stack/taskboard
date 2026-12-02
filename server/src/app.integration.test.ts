@@ -23,6 +23,12 @@ describe('integrate mongo repository to app', () => {
     const getBoards = await request(app).get(BASE_URL)
     expect(getBoards.status).toBe(200)
     expect(getBoards.body.data).toContainEqual(createBoardReq.body.data)
+    expect(getBoards.body.meta).toMatchObject({
+      page: 1,
+      limit: 20,
+      total: 1,
+      totalPages: 1
+    })
 
     const getBoard = await request(app).get(`${BASE_URL}/${boardId}`)
     expect(getBoard.status).toBe(200)

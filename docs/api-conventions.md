@@ -4,6 +4,37 @@
 
 Successful board responses use the envelope `{ "data": ... }`, where `data` is a board or a list of boards. A successful deletion returns `204 No Content` with an empty body instead.
 
+## Pagination
+
+List endpoints support offset-based pagination via query parameters:
+
+| Parameter | Type    | Default | Required | Constraints           |
+| --------- | ------- | ------- | -------- | --------------------- |
+| `page`    | integer | 1       | No       | ≥ 1                   |
+| `limit`   | integer | 20      | No       | 1–100 (capped at 100) |
+
+Clients request a page by passing `?page=N&limit=L`. The server returns a 200 response with paginated data and metadata:
+
+```json
+{
+  "data": [/* boards */],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 150,
+    "totalPages": 8
+  }
+}
+```
+
+- `page` and `limit` echo the request parameters (or defaults).
+- `total` is the count of all items across all pages.
+- `totalPages` is `Math.ceil(total / limit)`, or 0 if the store is empty.
+
+A request for a page beyond the last page (e.g., `?page=99` with 10 total items) returns `200 OK` with an empty `data` array and the correct `total` and `totalPages`.
+
+Pagination query parameters are validated against the `listBoardsQuerySchema`. Invalid values (such as `page=abc`, `limit=1000`, or unknown parameters) return `400 Bad Request` with a `VALIDATION_ERROR`.
+
 ## Board endpoints
 
 | Method | Endpoint             | Success        |

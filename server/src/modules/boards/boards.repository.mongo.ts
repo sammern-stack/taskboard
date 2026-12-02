@@ -22,10 +22,17 @@ export const createMongoBoardRepository = (): BoardRepository => ({
       const doc = await BoardModel.create(board)
       return normalizeBoard(doc.toObject())
     }),
-  findAll: () =>
+  findAll: ({ page, limit }) =>
     withDatabaseErrorHandling(async () => {
-      const docs = await BoardModel.find().sort({ createdAt: 1, _id: 1 }).lean()
-      return docs.map(normalizeBoard)
+      const docs = await BoardModel.find()
+        .sort({ createdAt: 1, _id: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean()
+      return {
+        items: docs.map(normalizeBoard),
+        total: await BoardModel.countDocuments()
+      }
     }),
   findById: (id) =>
     withDatabaseErrorHandling(async () => {

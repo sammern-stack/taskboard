@@ -73,7 +73,7 @@ describe('board routes', () => {
     it('after POST the board will be to the next GET', async () => {
       const board = await request(app).post(BASE_URL).send({ name: 'Homework' })
       const boards = await request(app).get(BASE_URL)
-      expect(boards.body.data).toEqual([board.body.data])
+      expect(boards.body.data.items).toEqual([board.body.data])
     })
   })
 
@@ -84,7 +84,7 @@ describe('board routes', () => {
       const board3 = await service.createBoard({ name: 'Groceries' })
 
       const res = await request(app).get(BASE_URL)
-      expect(res.body.data).toEqual(
+      expect(res.body.data.items).toEqual(
         [board1, board2, board3].map((board) => ({
           ...board,
           createdAt: board.createdAt.toISOString(),
@@ -95,7 +95,51 @@ describe('board routes', () => {
 
     it('if no boards exists returns an empty array', async () => {
       const res = await request(app).get(BASE_URL)
+      expect(res.body.data.items).toEqual([])
+    })
+
+    it('if called with empty query returns the meta object with page 1 and limit 20', async () => {
+      const res = await request(app).get(BASE_URL)
+      expect(res.body.data.meta).toEqual({
+        page: 1,
+        limit: 20
+      })
+    })
+
+    it('with 5 boards ?page=2&limit=2 returns the 3rd and 4th board, meta has total:5, totalPages:3', async () => {
+      await createBoard()
+      await createBoard()
+      const board3 = await createBoard()
+      const board4 = await createBoard()
+      await createBoard()
+
+      const res = await request(app).get(`${BASE_URL}?page=2&limit=2`)
+      expect(res.body.data.items).toEqual([board3, board4])
+      expect(res.body.data.meta).toMatchObject({
+        total: 5,
+        totalPages: 3
+      })
+    })
+
+    it('a query of ?page=99 returns 200 with empty data: []', async () => {
+      await createBoard()
+      await createBoard()
+
+      const res = await request(app).get(`${BASE_URL}?page=99`)
+      expect(res.status).toBe(200)
       expect(res.body.data).toEqual([])
+    })
+
+    describe('returns 400 VALIDATION_ERROR when', () => {
+      it.each([
+        ['?limit=1000 exceeds max limit', '?limit=1000'],
+        ['?page=abc is not a valid number', '?page=abc'],
+        ['?unknown=1 contains unknown field', '?unknown=1']
+      ])('%s', async (_description, query) => {
+        const res = await request(app).get(`${BASE_URL}${query}`)
+        expect(res.status).toBe(400)
+        expect(res.body.error.code).toBe('VALIDATION_ERROR')
+      })
     })
   })
 
@@ -150,7 +194,7 @@ describe('board routes', () => {
       const boards = await request(app).get(BASE_URL)
 
       expect(boards.status).toBe(200)
-      expect(boards.body.data).toEqual([res.body.data])
+      expect(boards.body.data.items).toEqual([res.body.data])
     })
 
     describe('returns 400 when', () => {
@@ -229,7 +273,7 @@ describe('board routes', () => {
       expect(getBoard.status).toBe(404)
 
       const boards = await request(app).get(BASE_URL)
-      expect(boards.body.data).toEqual([])
+      expect(boards.body.data.items).toEqual([])
     })
 
     it('malformed id returns 400', async () => {

@@ -32,12 +32,12 @@ export async function runBoardRepositoryContract(
     it('keeps boards with the same name as separate records', async () => {
       const first = await context.repository.create({ name: 'Homework' })
       const second = await context.repository.create({ name: 'Homework' })
-      const boards = await context.repository.findAll()
+      const boards = await context.repository.findAll({ page: 1, limit: 20 })
 
       expect(first.id).not.toBe(second.id)
-      expect(boards).toHaveLength(2)
-      expect(boards).toContainEqual(first)
-      expect(boards).toContainEqual(second)
+      expect(boards.items).toHaveLength(2)
+      expect(boards.items).toContainEqual(first)
+      expect(boards.items).toContainEqual(second)
     })
 
     it('finds a created board and returns null for an unknown id', async () => {
@@ -92,7 +92,9 @@ export async function runBoardRepositoryContract(
 
       expect(await context.repository.delete(board.id)).toBe(true)
       expect(await context.repository.findById(board.id)).toBeNull()
-      expect(await context.repository.findAll()).toEqual([other])
+      expect(
+        (await context.repository.findAll({ page: 1, limit: 20 })).items
+      ).toEqual([other])
       expect(await context.repository.delete(board.id)).toBe(false)
     })
 
@@ -110,7 +112,8 @@ export async function runBoardRepositoryContract(
       const second = await context.repository.create({ name: 'Board No.2' })
       const third = await context.repository.create({ name: 'Board No.3' })
 
-      const boards = await context.repository.findAll()
+      const boards = (await context.repository.findAll({ page: 1, limit: 20 }))
+        .items
       expect(boards).toEqual([first, second, third])
     })
 
@@ -157,6 +160,58 @@ export async function runBoardRepositoryContract(
         name: 'Board',
         description: 'New description'
       })
+    })
+
+    it('with 25 boards created, page 1 with limit: 10 returns 10 items and total: 25', async () => {
+      const boards = []
+      for (let i = 1; i <= 25; i++) {
+        boards.push(await context.repository.create({ name: `Board ${i}` }))
+      }
+
+      const result = await context.repository.findAll({ page: 1, limit: 10 })
+      expect(result.items).toHaveLength(10)
+      expect(result.total).toBe(25)
+      expect(result.items).toEqual(boards.slice(0, 10))
+    })
+
+    it('page 3 returns the last 5, and page 4 returns an empty items array with total still 25', async () => {
+      const boards = []
+      for (let i = 1; i <= 25; i++) {
+        boards.push(await context.repository.create({ name: `Board ${i}` }))
+      }
+
+      const page3 = await context.repository.findAll({ page: 3, limit: 10 })
+      expect(page3.items).toHaveLength(5)
+      expect(page3.total).toBe(25)
+      expect(page3.items).toEqual(boards.slice(20, 25))
+
+      const page4 = await context.repository.findAll({ page: 4, limit: 10 })
+      expect(page4.items).toHaveLength(0)
+      expect(page4.total).toBe(25)
+    })
+
+    it('fetch all three pages and join them: the result equals all 25 boards in creation order, with no duplicates and none missing', async () => {
+      const boards = []
+      for (let i = 1; i <= 25; i++) {
+        boards.push(await context.repository.create({ name: `Board ${i}` }))
+      }
+
+      const page1 = await context.repository.findAll({ page: 1, limit: 10 })
+      const page2 = await context.repository.findAll({ page: 2, limit: 10 })
+      const page3 = await context.repository.findAll({ page: 3, limit: 10 })
+
+      const allFetched = [...page1.items, ...page2.items, ...page3.items]
+      expect(allFetched).toHaveLength(25)
+      expect(allFetched).toEqual(boards)
+
+      const ids = new Set(allFetched.map((b) => b.id))
+      expect(ids.size).toBe(25)
+    })
+
+    it('an empty store returns items: [] and total: 0', async () => {
+      const result = await context.repository.findAll({ page: 1, limit: 20 })
+      expect(result.items).toEqual([])
+      expect(result.total).toBe(0)
     })
   })
 }
