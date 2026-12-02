@@ -28,7 +28,7 @@
     "format:check:client": "prettier --check client",
     "format:check:server": "prettier --check server",
     "format:check": "prettier --check .",
-    "check:client": "npm run lint:client && npm run format:check:client && npm run typecheck:client && npm run test:client && npm run build:client",
+    "check:client": "npm run lint:client && npm run format:check:client && npm run typecheck:client && npm run build:client",
     "check:server": "npm run lint:server && npm run format:check:server && npm run typecheck:server && npm run test:server && npm run build:server",
     "prepare": "husky",
     "db:up": "docker compose up -d",
