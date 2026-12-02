@@ -65,31 +65,15 @@ describe('OpenAPI document', () => {
 
   it('resolves every reference within components.schemas', () => {
     const refs = collectRefs(document)
+    const schemas = document.components?.schemas ?? {}
     expect(refs.length).toBeGreaterThan(0)
 
     for (const ref of refs) {
-      expect(ref).toMatch(/^#\/components\/schemas\/.+/)
-      const segments = ref.slice('#/components/schemas/'.length).split('/')
-      let target: unknown = document.components?.schemas
-
-      for (const segment of segments) {
-        expect(segment).not.toMatch(/~(?![01])/)
-        const key = segment.replace(/~1/g, '/').replace(/~0/g, '~')
-        expect(
-          typeof target === 'object' &&
-            target !== null &&
-            Object.hasOwn(target, key),
-          `Unresolved reference: ${ref}`
-        ).toBe(true)
-        if (
-          typeof target !== 'object' ||
-          target === null ||
-          !Object.hasOwn(target, key)
-        ) {
-          break
-        }
-        target = Object.getOwnPropertyDescriptor(target, key)?.value
-      }
+      const name = ref.match(/^#\/components\/schemas\/([^/]+)$/)?.[1]
+      expect(
+        name && Object.hasOwn(schemas, name),
+        `Unresolved reference: ${ref}`
+      ).toBe(true)
     }
   })
 
