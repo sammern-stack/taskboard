@@ -134,7 +134,8 @@ describe('board routes', () => {
       it.each([
         ['?limit=1000 exceeds max limit', '?limit=1000'],
         ['?page=abc is not a valid number', '?page=abc'],
-        ['?unknown=1 contains unknown field', '?unknown=1']
+        ['?unknown=1 contains unknown field', '?unknown=1'],
+        ['?page=1&page=2 same key twice arrives as array', '?page=1&page=2']
       ])('%s', async (_description, query) => {
         const res = await request(app).get(`${BASE_URL}${query}`)
         expect(res.status).toBe(400)
