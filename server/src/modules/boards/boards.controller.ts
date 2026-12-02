@@ -4,7 +4,8 @@ import { getValidated } from '../../shared/middleware/validate.js'
 import type {
   UpdateBoardInput,
   BoardIdParam,
-  CreateBoardInput
+  CreateBoardInput,
+  ListBoardsQuery
 } from './boards.schema.js'
 
 export function createBoardController(service: BoardService) {
@@ -14,9 +15,13 @@ export function createBoardController(service: BoardService) {
       const newBoard = await service.createBoard(body)
       res.status(201).json({ data: newBoard })
     },
-    list: async (_req: Request, res: Response) => {
-      const boards = await service.listBoards()
-      res.status(200).json({ data: boards })
+    list: async (req: Request, res: Response) => {
+      const query = getValidated<ListBoardsQuery>(res, 'query')
+      const { items, page, limit, total, totalPages } =
+        await service.listBoards(query)
+      res
+        .status(200)
+        .json({ data: items, meta: { page, limit, total, totalPages } })
     },
     getOne: async (_req: Request, res: Response) => {
       const params = getValidated<BoardIdParam>(res, 'params')
