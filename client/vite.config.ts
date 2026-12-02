@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@/*': path.resolve(import.meta.dirname, 'src')
+      '@': path.resolve(import.meta.dirname, 'src')
     }
   },
   server: {
@@ -24,12 +24,10 @@ export default defineConfig({
       localsConvention: 'camelCaseOnly'
     },
     preprocessorOptions: {
-      sass: {
+      scss: {
         additionalData: (src: string, filename: string) => {
           const normalized = filename.replace(/\\/g, '/')
-          const shouldExclude = normalized.includes('/shared/styles')
-
-          if (shouldExclude) return src
+          if (normalized.includes('/src/shared/styles/')) return src
           return `@use "@/shared/styles/mixins" as *;\n${src}`
         }
       }
