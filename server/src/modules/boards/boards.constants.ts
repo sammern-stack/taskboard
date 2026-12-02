@@ -1,2 +1,6 @@
 export const BOARD_NAME_MAX_LENGTH = 100
 export const BOARD_DESC_MAX_LENGTH = 500
+
+export const BOARD_LIST_DEFAULT_PAGE = 1
+export const BOARD_LIST_DEFAULT_LIMIT = 20
+export const BOARD_LIST_MAX_LIMIT = 100

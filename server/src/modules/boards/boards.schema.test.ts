@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import {
   createBoardSchema,
   updateBoardSchema,
-  boardIdParamSchema
+  boardIdParamSchema,
+  listBoardsQuerySchema
 } from './boards.schema.js'
 
 const invalidStringValues = [
@@ -175,6 +176,62 @@ describe('validate using boardIdParamSchema', () => {
   it('an invalid mongodb ObjectId should fail', () => {
     const input = { id: 'an-invalid-mongodb-id' }
     const result = boardIdParamSchema.safeParse(input)
+    expect(result.success).toBeFalsy()
+  })
+})
+
+const invalidQueries = [
+  ['invalid page value', { page: '0', limit: '5' }],
+  ['negative page value', { page: '-1', limit: '5' }],
+  ['invalid limit value', { page: '1', limit: '0' }],
+  ['decimals value', { page: '1.5', limit: '5.1' }],
+  ['non-number values', { page: 'abc', limit: 'abc' }],
+  ['empty strings', { page: '', limit: '' }]
+]
+
+describe('validate using listBoardsQuerySchema', () => {
+  it('passing an empty query returns the default query', () => {
+    const result = listBoardsQuerySchema.safeParse({})
+    expect(result.success).toBeTruthy()
+    expect(result.data).toEqual({ page: 1, limit: 20 })
+  })
+
+  it('valid strings parses and converts them to numbers', () => {
+    const result = listBoardsQuerySchema.safeParse({ page: '1', limit: '5' })
+    expect(result.success).toBeTruthy()
+    expect(result.data).toEqual({ page: 1, limit: 5 })
+  })
+
+  describe('limit up to 100 is valid, over fails', () => {
+    it('limit of 100 passes', () => {
+      const result = listBoardsQuerySchema.safeParse({
+        page: '1',
+        limit: '100'
+      })
+      expect(result.success).toBeTruthy()
+      expect(result.data).toEqual({ page: 1, limit: 100 })
+    })
+
+    it('limit of 101 fails', () => {
+      const result = listBoardsQuerySchema.safeParse({
+        page: '1',
+        limit: '101'
+      })
+      expect(result.success).toBeFalsy()
+    })
+  })
+
+  it.each(invalidQueries)('invalid query values %s', (_desc, current) => {
+    const result = listBoardsQuerySchema.safeParse(current)
+    expect(result.success).toBeFalsy()
+  })
+
+  it('unknown query field fails', () => {
+    const result = listBoardsQuerySchema.safeParse({
+      page: '1',
+      limit: '5',
+      total: '50'
+    })
     expect(result.success).toBeFalsy()
   })
 })
