@@ -1,5 +1,9 @@
 import { NotFoundError } from '../../shared/errors/customErrors.js'
-import type { CreateBoardInput, UpdateBoardInput } from './boards.schema.js'
+import type {
+  CreateBoardInput,
+  UpdateBoardInput,
+  ListBoardsQuery
+} from './boards.schema.js'
 import type { BoardRepository } from './boards.types.js'
 
 const boardNotFound = (boardId: string) => {
@@ -9,7 +13,19 @@ const boardNotFound = (boardId: string) => {
 export function createBoardService(repository: BoardRepository) {
   return {
     createBoard: (input: CreateBoardInput) => repository.create(input),
-    listBoards: () => repository.findAll(),
+    listBoards: async (params?: ListBoardsQuery) => {
+      const query = params || { page: 1, limit: 20 }
+      const result = await repository.findAll(query)
+      const totalPages =
+        result.total === 0 ? 0 : Math.ceil(result.total / query.limit)
+      return {
+        items: result.items,
+        total: result.total,
+        totalPages,
+        page: query.page,
+        limit: query.limit
+      }
+    },
     getBoard: async (boardId: string) => {
       const board = await repository.findById(boardId)
       if (!board) throw boardNotFound(boardId)
