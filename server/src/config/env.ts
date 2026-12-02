@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parseEnv } from '../schemas/envSchema.js'
+import { parseEnv } from '../shared/schemas/envSchema.js'
 
 const loadEnv = () => {
   try {
