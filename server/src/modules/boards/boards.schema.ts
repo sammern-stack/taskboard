@@ -25,23 +25,28 @@ export const boardIdParamSchema = z.strictObject({
   id: z.string().regex(MONGODB_ID, 'Invalid Mongodb id')
 })
 
+type QueryOpts = 'page' | 'limit'
+const positiveIntQuery = (name: QueryOpts, max?: number) => {
+  const defaultQuery =
+    name === 'page' ? BOARD_LIST_DEFAULT_PAGE : BOARD_LIST_DEFAULT_LIMIT
+
+  return z
+    .string()
+    .refine((val) => val !== '', 'Value cannot be empty')
+    .trim()
+    .regex(NUMBER, `${name} must be a valid number`)
+    .transform(Number)
+    .pipe(
+      max === undefined
+        ? z.number().int().min(1)
+        : z.number().int().min(1).max(max)
+    )
+    .default(defaultQuery)
+}
+
 export const listBoardsQuerySchema = z.strictObject({
-  page: z
-    .string()
-    .refine((val) => val !== '', 'Value cannot be empty')
-    .trim()
-    .regex(NUMBER, 'page must be a valid number')
-    .transform(Number)
-    .pipe(z.number().int().min(1))
-    .default(BOARD_LIST_DEFAULT_PAGE),
-  limit: z
-    .string()
-    .refine((val) => val !== '', 'Value cannot be empty')
-    .trim()
-    .regex(NUMBER, 'limit must be a valid number')
-    .transform(Number)
-    .pipe(z.number().int().min(1).max(BOARD_LIST_MAX_LIMIT))
-    .default(BOARD_LIST_DEFAULT_LIMIT)
+  page: positiveIntQuery('page'),
+  limit: positiveIntQuery('limit', BOARD_LIST_MAX_LIMIT)
 })
 
 export type CreateBoardInput = z.infer<typeof createBoardSchema>

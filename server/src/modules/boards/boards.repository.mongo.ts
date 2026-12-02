@@ -24,15 +24,15 @@ export const createMongoBoardRepository = (): BoardRepository => ({
     }),
   findAll: ({ page, limit }) =>
     withDatabaseErrorHandling(async () => {
-      const docs = await BoardModel.find()
-        .sort({ createdAt: 1, _id: 1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean()
-      return {
-        items: docs.map(normalizeBoard),
-        total: await BoardModel.countDocuments()
-      }
+      const [docs, total] = await Promise.all([
+        BoardModel.find()
+          .sort({ createdAt: 1, _id: 1 })
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean(),
+        BoardModel.countDocuments()
+      ])
+      return { items: docs.map(normalizeBoard), total }
     }),
   findById: (id) =>
     withDatabaseErrorHandling(async () => {
