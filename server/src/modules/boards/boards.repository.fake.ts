@@ -19,7 +19,15 @@ export function createFakeBoardRepository(): BoardRepository {
       boards.set(newBoard.id, newBoard)
       return structuredClone(newBoard)
     },
-    findAll: async () => structuredClone([...boards.values()]),
+    findAll: async (params) => {
+      const allBoards = [...boards.values()]
+      const start = (params.page - 1) * params.limit
+      const paginatedBoards = allBoards.slice(start, start + params.limit)
+      return {
+        items: structuredClone(paginatedBoards),
+        total: allBoards.length
+      }
+    },
     findById: async (boardId) => structuredClone(boards.get(boardId)) ?? null,
     update: async (boardId, updates) => {
       const board = boards.get(boardId)
