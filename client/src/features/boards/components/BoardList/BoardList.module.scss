@@ -1,0 +1,19 @@
+$columns-from: (
+  'sm': 2,
+  'lg': 3
+);
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @each $breakpoint, $count in $columns-from {
+    @include up($breakpoint) {
+      grid-template-columns: repeat($count, minmax(0, 1fr));
+    }
+  }
+}
