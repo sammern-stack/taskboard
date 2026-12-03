@@ -1,9 +1,20 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigation } from 'react-router'
 import styles from './AppLayout.module.scss'
 
 export const AppLayout = () => {
+  const navigation = useNavigation()
+  const isNavigating = navigation.state !== 'idle'
+
   return (
     <div className={styles.shell}>
+      {isNavigating && (
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-label="Loading page"
+        />
+      )}
+
       <header className={styles.header}>
         <Link to="/boards" className={styles.logo}>
           Taskboard
