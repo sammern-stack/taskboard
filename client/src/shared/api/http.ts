@@ -40,7 +40,7 @@ export const getJson = async <T>(
   path: string,
   signal?: AbortSignal
 ): Promise<T> => {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`/api/v1${path}`, {
     signal,
     headers: { Accept: 'application/json' }
   })
