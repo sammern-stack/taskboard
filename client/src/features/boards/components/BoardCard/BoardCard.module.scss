@@ -1,20 +1,3 @@
-.grid {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: 1fr;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @include up('sm') {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @include up('lg') {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 .card {
   @include card;
   display: block;
@@ -33,27 +16,23 @@
   }
 }
 
-.cardTitle {
+.title {
   margin: 0 0 var(--space-2);
   font-size: rem(18px);
 }
 
-.cardDescription {
+.description {
   margin: 0 0 var(--space-3);
   color: var(--color-text-muted);
 }
 
-.cardMeta {
+.meta {
   margin: 0;
   font-size: rem(13px);
   color: var(--color-text-muted);
 }
 
-.empty {
-  color: var(--color-text-muted);
-}
-
-.skeletonCard {
+.skeleton {
   @include card;
   height: rem(112px);
   animation: pulse 1.2s ease-in-out infinite;
