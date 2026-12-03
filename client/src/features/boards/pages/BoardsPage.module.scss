@@ -27,6 +27,6 @@
   }
 
   &:focus-visible {
-    @include focus-ring
+    @include focus-ring;
   }
 }
