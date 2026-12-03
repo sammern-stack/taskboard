@@ -1,12 +1,14 @@
-import { Link, useParams } from 'react-router'
+import { Link, useLoaderData } from 'react-router'
+import type { boardLoader } from './boardLoader'
 
 export const BoardDetailPage = () => {
-  const { boardId } = useParams<{ boardId: string }>()
+  const { board } = useLoaderData<typeof boardLoader>()
 
   return (
     <section>
       <Link to="/boards">{'<- All boards'}</Link>
-      <h1>Board {boardId}</h1>
+      <h1>Board {board.name}</h1>
+      {board.description && <p>{board.description}</p>}
     </section>
   )
 }
