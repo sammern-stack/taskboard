@@ -1,20 +1,22 @@
 import { data, type LoaderFunctionArgs } from 'react-router'
-import { getBoard } from '../api/boards.api'
+import { getBoard } from '../../api/boards.api'
 import { ApiError } from '@/shared/api/http'
-
-const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i
+import { isObjectId } from '@/shared/lib/objectId'
 
 const notFound = (): never => {
   throw data('Board not found', { status: 404, statusText: 'Not Found' })
 }
 
-export const boardLoader = async ({ request, params }: LoaderFunctionArgs) => {
+export const boardDetailLoader = async ({
+  request,
+  params
+}: LoaderFunctionArgs) => {
   const { boardId } = params
   if (!boardId) {
     throw new Error('boardLoader: missing :boardId in the route path')
   }
 
-  if (!OBJECT_ID_PATTERN.test(boardId)) notFound()
+  if (!isObjectId(boardId)) notFound()
 
   try {
     const { data: board } = await getBoard(boardId, request.signal)

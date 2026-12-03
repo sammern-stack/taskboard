@@ -1,16 +1,12 @@
 import { redirect, type LoaderFunctionArgs } from 'react-router'
-import { listBoards } from '../api/boards.api'
+import { listBoards } from '../../api/boards.api'
+import { parsePageParam } from '@/shared/lib/pagination'
 
 const PAGE_SIZE = 12
 
-const parsePage = (value: string | null): number => {
-  const page = Number(value)
-  return Number.isInteger(page) && page >= 1 ? page : 1
-}
-
-export const boardsLoader = async ({ request }: LoaderFunctionArgs) => {
+export const boardListLoader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url)
-  const page = parsePage(url.searchParams.get('page'))
+  const page = parsePageParam(url.searchParams.get('page'))
 
   const { data, meta } = await listBoards(
     { page, limit: PAGE_SIZE },

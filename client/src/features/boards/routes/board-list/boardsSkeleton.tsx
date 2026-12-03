@@ -1,6 +1,6 @@
-import styles from './BoardsPage.module.scss'
+import styles from './BoardListPage.module.scss'
 
-export const BoardsSkeleton = () => {
+export const BoardListSkeleton = () => {
   return (
     <section aria-busy="true" aria-label="Loading boards">
       <h1>Boards</h1>

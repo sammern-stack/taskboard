@@ -1,14 +1,14 @@
 import { Link, useLoaderData } from 'react-router'
 import { Pagination } from '@/shared/ui/Pagination/Pagination'
-import type { boardsLoader } from './boardsLoader'
-import styles from './BoardsPage.module.scss'
+import type { boardListLoader } from './boardList.loader'
+import styles from './BoardListPage.module.scss'
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium'
 })
 
-export const BoardsPage = () => {
-  const { boards, meta } = useLoaderData<typeof boardsLoader>()
+export const BoardListPage = () => {
+  const { boards, meta } = useLoaderData<typeof boardListLoader>()
 
   return (
     <section>
