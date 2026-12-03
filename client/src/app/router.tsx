@@ -2,11 +2,11 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from './layout/AppLayout'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
-import { BoardsPage } from '@/features/boards/pages/BoardsPage'
-import { BoardDetailPage } from '@/features/boards/pages/BoardDetailPage'
-import { boardsLoader } from '@/features/boards/pages/boardsLoader'
-import { BoardsSkeleton } from '@/features/boards/pages/boardsSkeleton'
-import { boardLoader } from '@/features/boards/pages/boardLoader'
+import { BoardListPage } from '@/features/boards/routes/board-list/BoardListPage'
+import { BoardDetailPage } from '@/features/boards/routes/board-detail/BoardDetailPage'
+import { boardListLoader } from '@/features/boards/routes/board-list/boardList.loader'
+import { BoardListSkeleton } from '@/features/boards/routes/board-list/boardsSkeleton'
+import { boardLoader } from '@/features/boards/routes/board-detail/boardDetail.loader'
 
 export const router = createBrowserRouter([
   {
@@ -20,9 +20,9 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/boards" replace /> },
           {
             path: 'boards',
-            Component: BoardsPage,
-            loader: boardsLoader,
-            HydrateFallback: BoardsSkeleton
+            Component: BoardListPage,
+            loader: boardListLoader,
+            HydrateFallback: BoardListSkeleton
           },
           {
             path: 'boards/:boardId',

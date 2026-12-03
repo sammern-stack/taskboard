@@ -1,5 +1,5 @@
 import { data, type LoaderFunctionArgs } from 'react-router'
-import { getBoard } from '../api/boards.api'
+import { getBoard } from '../../api/boards.api'
 import { ApiError } from '@/shared/api/http'
 
 const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i
