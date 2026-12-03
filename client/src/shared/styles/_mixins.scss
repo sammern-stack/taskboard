@@ -1,6 +1,7 @@
 @forward 'tokens';
 @forward 'functions';
 @use 'sass:map';
+@use 'sass:list';
 @use 'tokens' as *;
 
 // Mobile-first media query: styles apply from this width up
@@ -24,4 +25,22 @@
   border: 1px solid var(--color-border);
   border-radius: $radius;
   padding: var(--space-4);
+}
+
+@mixin transition($properties...) {
+  $value: ();
+
+  @each $property in $properties {
+    $value: list.append(
+      $value,
+      $property $duration-fast ease,
+      $separator: comma
+    );
+  }
+
+  transition: $value;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

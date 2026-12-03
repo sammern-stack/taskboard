@@ -4,6 +4,9 @@
 
 // 24px -> 1.5rem. rem respects the user's browser font-size setting, px doesn't
 @function rem($px) {
+  @if math.is-unitless($px) or math.unit($px) != 'px' {
+    @error 'rem() expects a px value like rem(24px), got: #{$px}';
+  }
   @return math.div($px, 16px) * 1rem;
 }
 
