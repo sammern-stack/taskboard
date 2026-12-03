@@ -7,7 +7,10 @@ const notFound = (): never => {
   throw data('Board not found', { status: 404, statusText: 'Not Found' })
 }
 
-export const boardLoader = async ({ request, params }: LoaderFunctionArgs) => {
+export const boardDetailLoader = async ({
+  request,
+  params
+}: LoaderFunctionArgs) => {
   const { boardId } = params
   if (!boardId) {
     throw new Error('boardLoader: missing :boardId in the route path')
