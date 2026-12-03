@@ -6,6 +6,7 @@ import { BoardsPage } from '@/features/boards/pages/BoardsPage'
 import { BoardDetailPage } from '@/features/boards/pages/BoardDetailPage'
 import { boardsLoader } from '@/features/boards/pages/boardsLoader'
 import { BoardsSkeleton } from '@/features/boards/pages/boardsSkeleton'
+import { boardLoader } from '@/features/boards/pages/boardLoader'
 
 export const router = createBrowserRouter([
   {
@@ -23,7 +24,11 @@ export const router = createBrowserRouter([
             loader: boardsLoader,
             HydrateFallback: BoardsSkeleton
           },
-          { path: 'boards/:boardId', Component: BoardDetailPage },
+          {
+            path: 'boards/:boardId',
+            Component: BoardDetailPage,
+            loader: boardLoader
+          },
           { path: '*', Component: NotFoundPage }
         ]
       }

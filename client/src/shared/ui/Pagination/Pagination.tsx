@@ -15,7 +15,7 @@ export const Pagination = ({ page, totalPages }: PaginationProps) => {
   return (
     <nav className={styles.pagination} aria-label="Pagination">
       {hasPrevious ? (
-        <Link to={`?=${page - 1}`} className={styles.link}>
+        <Link to={`?page=${page - 1}`} className={styles.link}>
           {'<- Previous'}
         </Link>
       ) : (
@@ -29,7 +29,7 @@ export const Pagination = ({ page, totalPages }: PaginationProps) => {
       </span>
 
       {hasNext ? (
-        <Link to={`?=${page + 1}`} className={styles.link}>
+        <Link to={`?page=${page + 1}`} className={styles.link}>
           {'Next ->'}
         </Link>
       ) : (

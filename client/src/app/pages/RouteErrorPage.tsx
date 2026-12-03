@@ -1,9 +1,23 @@
-import { isRouteErrorResponse, useRouteError } from 'react-router'
+import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 import { ApiError } from '@/shared/api/http'
 import styles from './RouteErrorPage.module.scss'
 
 export const RouteErrorPage = () => {
   const error = useRouteError()
+
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return (
+      <section className={styles.page}>
+        <h1>Not Found</h1>
+        <p>
+          {typeof error.data === 'string'
+            ? error.data
+            : 'This page does not exist'}
+        </p>
+        <Link to="/boards">Back to boards</Link>
+      </section>
+    )
+  }
 
   const message = isRouteErrorResponse(error)
     ? `${error.status} ${error.statusText}`
