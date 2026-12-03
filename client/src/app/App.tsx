@@ -1,3 +1,4 @@
+import styles from './App.module.scss'
 import { useEffect, useState } from 'react'
 
 function App() {
@@ -10,10 +11,12 @@ function App() {
   }, [])
 
   return (
-    <div>
+    <main className={styles.page}>
       <h1>My App</h1>
-      <p>API status: {JSON.stringify(data, null, 2)}</p>
-    </div>
+      <pre className={styles.statusCard}>
+        API status: {JSON.stringify(data, null, 2)}
+      </pre>
+    </main>
   )
 }
 
