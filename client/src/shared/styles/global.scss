@@ -1,17 +1,22 @@
+@use 'sass:color';
+@use 'tokens' as *;
+@use 'functions' as *;
+
 :root {
   --color-bg: #f6f7f9;
   --color-surface: #ffffff;
   --color-border: #e2e5ea;
   --color-text: #1d2330;
   --color-text-muted: #5b6475;
-  --color-primary: #3b5bdb;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
+  --color-primary: #{$brand};
+  --color-primary-hover: #{color.scale($brand, $lightness: -15%)};
+  --color-primary-soft: #{color.change($brand, $alpha: 0.12)};
+
+  // Generate space variables from the map
+  @each $step, $size in $spacing {
+    --space-#{$step}: #{rem($size)};
+  }
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
