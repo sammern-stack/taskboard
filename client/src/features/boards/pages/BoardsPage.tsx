@@ -1,25 +1,46 @@
-import { Link } from 'react-router'
+import { Link, useLoaderData } from 'react-router'
+import { Pagination } from '@/shared/ui/Pagination/Pagination'
+import type { boardsLoader } from './boardsLoader'
 import styles from './BoardsPage.module.scss'
 
-const placeholderBoards = [
-  { id: '1', name: 'Website relaunch' },
-  { id: '2', name: 'Mobile app' },
-  { id: '3', name: 'Q1 planning' }
-]
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium'
+})
 
-export const BoardsPage = () => {
+export function BoardsPage() {
+  const { boards, meta } = useLoaderData<typeof boardsLoader>()
+
   return (
     <section>
       <h1>Boards</h1>
-      <ul className={styles.grid}>
-        {placeholderBoards.map((board) => (
-          <li key={board.id}>
-            <Link to={`/boards/${board.id}`} className={styles.card}>
-              {board.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+
+      {boards.length === 0 ? (
+        <p className={styles.empty}>No boards yet.</p>
+      ) : (
+        <>
+          <ul className={styles.grid}>
+            {boards.map((board) => (
+              <li key={board.id}>
+                <Link to={`/boards/${board.id}`} className={styles.card}>
+                  <h2 className={styles.cardTitle}>{board.name}</h2>
+                  {board.description && (
+                    <p className={styles.cardDescription}>
+                      {board.description}
+                    </p>
+                  )}
+                  <p className={styles.cardMeta}>
+                    Updated{' '}
+                    <time dateTime={board.updatedAt}>
+                      {dateFormatter.format(new Date(board.updatedAt))}
+                    </time>
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Pagination page={meta.page} totalPages={meta.totalPages} />
+        </>
+      )}
     </section>
   )
 }
