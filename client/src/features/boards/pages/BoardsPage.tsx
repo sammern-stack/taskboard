@@ -7,7 +7,7 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium'
 })
 
-export function BoardsPage() {
+export const BoardsPage = () => {
   const { boards, meta } = useLoaderData<typeof boardsLoader>()
 
   return (
