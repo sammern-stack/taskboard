@@ -1,0 +1,16 @@
+@use 'sass:math';
+@use 'sass:map';
+@use 'tokens' as *;
+
+// 24px -> 1.5rem. rem respects the user's browser font-size setting, px doesn't
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+// All z-index values in one place
+@function z($layer) {
+  @if not map.has-key($z-layers, $layer) {
+    @error 'Unknown z-layer "#{$layer}". Use one of: #{map.keys($z-layers)}';
+  }
+  @return map.get($z-layers, $layer);
+}
