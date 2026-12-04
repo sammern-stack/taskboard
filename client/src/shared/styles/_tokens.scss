@@ -37,6 +37,12 @@ $button-variants: (
     'background-hover': var(--color-bg),
     'border': var(--color-border),
     'color': var(--color-text)
+  ),
+  'danger': (
+    'background': var(--color-danger),
+    'background-hover': var(--color-danger-hover),
+    'border': var(--color-danger),
+    'color': #fff
   )
 );
 
