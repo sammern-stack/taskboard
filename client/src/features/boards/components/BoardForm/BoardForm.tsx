@@ -16,7 +16,12 @@ export const BoardForm = ({ cancelTo }: BoardFormProps) => {
   return (
     <Form method="post" className={styles.form}>
       <FormField label="Name" htmlFor={nameId}>
-        <input id="board-name" name={BOARD_FORM_FIELDS.name} required />
+        <input
+          id="board-name"
+          name={BOARD_FORM_FIELDS.name}
+          className={styles.control}
+          required
+        />
       </FormField>
 
       <FormField label="Description" htmlFor={descId}>

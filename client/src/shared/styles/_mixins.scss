@@ -93,4 +93,8 @@
     @include focus-ring;
     border-color: var(--color-primary);
   }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
 }
