@@ -3,6 +3,7 @@ import type { CreateBoardInput } from '../../boards.types'
 import { readText } from '@/shared/lib/formData'
 import { BOARD_FORM_FIELDS } from '../../components/BoardForm/BoardForm.fields'
 import { createBoard } from '../../api/boards.api'
+import { isValidationError, toValidationErrors } from '@/shared/api/validation'
 
 const toCreateBoardInput = (formData: FormData): CreateBoardInput => {
   const name = readText(formData, BOARD_FORM_FIELDS.name)
@@ -13,6 +14,14 @@ const toCreateBoardInput = (formData: FormData): CreateBoardInput => {
 export const boardCreateAction = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData()
   const input = toCreateBoardInput(formData)
-  const { data: board } = await createBoard(input, request.signal)
-  return redirect(`/boards/${board.id}`)
+
+  try {
+    const { data: board } = await createBoard(input, request.signal)
+    return redirect(`/boards/${board.id}`)
+  } catch (error) {
+    if (isValidationError(error)) {
+      return { error: toValidationErrors(error) }
+    }
+    throw error
+  }
 }

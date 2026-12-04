@@ -13,6 +13,9 @@
   --color-primary-hover: #{color.scale($brand, $lightness: -15%)};
   --color-primary-soft: #{color.change($brand, $alpha: 0.12)};
 
+  --color-danger: #{$danger};
+  --color-danger-soft: #{color.change($danger, $alpha: 0.08)};
+
   // Generate space variables from the map
   @each $step, $size in $spacing {
     --space-#{$step}: #{rem($size)};
