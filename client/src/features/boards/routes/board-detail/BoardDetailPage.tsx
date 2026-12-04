@@ -1,8 +1,8 @@
-import { Link, useLoaderData } from 'react-router'
-import type { boardDetailLoader } from './boardDetail.loader'
+import { Link } from 'react-router'
+import { useBoard } from '../board/useBoard'
 
 export const BoardDetailPage = () => {
-  const { board } = useLoaderData<typeof boardDetailLoader>()
+  const board = useBoard()
 
   return (
     <section>
