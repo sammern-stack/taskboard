@@ -24,3 +24,18 @@ $z-layers: (
 );
 
 $duration-fast: 150ms;
+
+$button-variants: (
+  'primary': (
+    'background': var(--color-primary),
+    'background-hover': var(--color-primary-hover),
+    'border': var(--color-primary),
+    'color': #fff
+  ),
+  'secondary': (
+    'background': var(--color-surface),
+    'background-hover': var(--color-bg),
+    'border': var(--color-border),
+    'color': var(--color-text)
+  )
+);
