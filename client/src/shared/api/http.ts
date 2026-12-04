@@ -2,6 +2,12 @@ type ErrorBody = {
   error: { code: string; message: string; details?: unknown }
 }
 
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
@@ -36,28 +42,46 @@ const isErrorBody = (body: unknown): body is ErrorBody => {
   )
 }
 
+const request = async <T>(
+  path: string,
+  { method = 'GET', body, signal }: RequestOptions
+): Promise<T> => {
+  const hasBody = body !== undefined
+
+  const res = await fetch(`/api/v1${path}`, {
+    method,
+    signal,
+    body: hasBody ? JSON.stringify(body) : undefined,
+    headers: {
+      Accept: 'application/json',
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {})
+    }
+  })
+
+  const resBody: unknown = await res.json().catch(() => null)
+
+  if (!res.ok) {
+    if (isErrorBody(resBody)) {
+      const { code, message, details } = resBody.error
+      throw new ApiError(message, res.status, code, details)
+    }
+    throw new ApiError(`Request failed`, res.status, 'HTTP_ERROR')
+  }
+
+  return resBody as T
+}
+
 export const getJson = async <T>(
   path: string,
   signal?: AbortSignal
 ): Promise<T> => {
-  const res = await fetch(`/api/v1${path}`, {
-    signal,
-    headers: { Accept: 'application/json' }
-  })
+  return request<T>(path, { signal })
+}
 
-  const body: unknown = await res.json().catch(() => null)
-
-  if (!res.ok) {
-    if (isErrorBody(body)) {
-      const { message, code, details } = body.error
-      throw new ApiError(message, res.status, code, details)
-    }
-    throw new ApiError(
-      `Request failed with status ${res.status}`,
-      res.status,
-      'HTTP_ERROR'
-    )
-  }
-
-  return body as T
+export const postJson = async <T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal
+): Promise<T> => {
+  return request<T>(path, { method: 'POST', body, signal })
 }
