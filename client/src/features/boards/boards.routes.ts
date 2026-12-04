@@ -6,6 +6,7 @@ import { BoardDetailPage } from './routes/board-detail/BoardDetailPage'
 import { boardLoader } from './routes/board/board.loader'
 import { BoardCreatePage } from './routes/board-create/BoardCreatePage'
 import { boardCreateAction } from './routes/board-create/boardCreate.action'
+import { BOARD_ROUTE_ID } from './routes/board/board.constants'
 
 export const boardRoutes: RouteObject[] = [
   {
@@ -15,9 +16,10 @@ export const boardRoutes: RouteObject[] = [
     HydrateFallback: BoardListPageSkeleton
   },
   {
+    id: BOARD_ROUTE_ID,
     path: 'boards/:boardId',
-    Component: BoardDetailPage,
-    loader: boardLoader
+    loader: boardLoader,
+    children: [{ index: true, Component: BoardDetailPage }]
   },
   {
     path: 'boards/new',
