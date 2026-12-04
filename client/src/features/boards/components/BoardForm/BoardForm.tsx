@@ -9,9 +9,13 @@ import {
   BOARD_NAME_MAX_LENGTH
 } from '../../boards.constants'
 import { getInvalidProps } from '@/shared/ui/FormField/FormField.access'
+import type { CreateBoardInput } from '../../boards.types'
 
 type BoardFormProps = {
   cancelTo: string
+  submitLabel: string
+  pendingLabel: string
+  defaultValues?: CreateBoardInput
   errors?: ValidationErrors
   isSubmitting?: boolean
 }
@@ -19,6 +23,9 @@ type BoardFormProps = {
 export const BoardForm = ({
   cancelTo,
   errors,
+  submitLabel,
+  pendingLabel,
+  defaultValues,
   isSubmitting = false
 }: BoardFormProps) => {
   const id = useId()
@@ -37,8 +44,9 @@ export const BoardForm = ({
 
       <FormField label="Name" htmlFor={nameId} error={nameError}>
         <input
-          id="board-name"
+          id={nameId}
           name={BOARD_FORM_FIELDS.name}
+          defaultValue={defaultValues?.name}
           className={styles.control}
           maxLength={BOARD_NAME_MAX_LENGTH}
           required
@@ -50,11 +58,12 @@ export const BoardForm = ({
         <textarea
           id={descId}
           name={BOARD_FORM_FIELDS.description}
+          defaultValue={defaultValues?.description}
           className={styles.textarea}
           rows={3}
           maxLength={BOARD_DESC_MAX_LENGTH}
           {...getInvalidProps(descId, descError)}
-        ></textarea>
+        />
       </FormField>
 
       <div className={styles.actions}>
@@ -62,7 +71,7 @@ export const BoardForm = ({
           Cancel
         </Link>
         <button type="submit" className={styles.submit}>
-          {isSubmitting ? 'Creating...' : 'CreateBoard'}
+          {isSubmitting ? pendingLabel : submitLabel}
         </button>
       </div>
     </Form>

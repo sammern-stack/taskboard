@@ -14,6 +14,8 @@ export const BoardCreatePage = () => {
       <BoardForm
         cancelTo="/boards"
         errors={actionData?.error}
+        submitLabel="Create board"
+        pendingLabel="Creating..."
         isSubmitting={isSubmitting}
       />
     </section>
