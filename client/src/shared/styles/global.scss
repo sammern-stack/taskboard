@@ -15,6 +15,7 @@
 
   --color-danger: #{$danger};
   --color-danger-soft: #{color.change($danger, $alpha: 0.08)};
+  --color-danger-hover: #{color.scale($danger, $lightness: -15%)};
 
   // Generate space variables from the map
   @each $step, $size in $spacing {
