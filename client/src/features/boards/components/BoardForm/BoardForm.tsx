@@ -37,7 +37,7 @@ export const BoardForm = ({
 
       <FormField label="Name" htmlFor={nameId} error={nameError}>
         <input
-          id="board-name"
+          id={nameId}
           name={BOARD_FORM_FIELDS.name}
           className={styles.control}
           maxLength={BOARD_NAME_MAX_LENGTH}
