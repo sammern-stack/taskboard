@@ -1,9 +1,10 @@
+import { PageHeader } from '@/shared/ui/PageHeader/PageHeader'
 import { BoardForm } from '../../components/BoardForm/BoardForm'
 
 export const BoardCreatePage = () => {
   return (
     <section>
-      <h1>New Board</h1>
+      <PageHeader title="New board" />
       <BoardForm />
     </section>
   )
