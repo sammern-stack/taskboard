@@ -1,4 +1,4 @@
-import { getJson, patchJson, postJson } from '@/shared/api/http'
+import { deleteResource, getJson, patchJson, postJson } from '@/shared/api/http'
 import type { ListResponse, ItemResponse } from '@/shared/api/types'
 import type { Board, CreateBoardInput, UpdateBoardInput } from '../boards.types'
 
@@ -29,4 +29,8 @@ export const updateBoard = (
   signal?: AbortSignal
 ) => {
   return patchJson<ItemResponse<Board>>(`/boards/${boardId}`, input, signal)
+}
+
+export const deleteBoard = (boardId: string, signal?: AbortSignal) => {
+  return deleteResource(`/boards/${boardId}`, signal)
 }

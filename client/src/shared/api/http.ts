@@ -93,3 +93,10 @@ export const patchJson = async <T>(
 ): Promise<T> => {
   return request<T>(path, { method: 'PATCH', body, signal })
 }
+
+export const deleteResource = async (
+  path: string,
+  signal?: AbortSignal
+): Promise<void> => {
+  await request<unknown>(path, { method: 'DELETE', signal })
+}
