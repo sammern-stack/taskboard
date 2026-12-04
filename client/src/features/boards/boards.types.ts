@@ -5,3 +5,5 @@ export type Board = {
   createdAt: string
   updatedAt: string
 }
+
+export type CreateBoardInput = Pick<Board, 'name' | 'description'>

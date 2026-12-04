@@ -1,6 +1,6 @@
-import { getJson } from '@/shared/api/http'
+import { getJson, postJson } from '@/shared/api/http'
 import type { ListResponse, ItemResponse } from '@/shared/api/types'
-import type { Board } from '../boards.types'
+import type { Board, CreateBoardInput } from '../boards.types'
 
 type ListBoardsParams = { page: number; limit: number }
 
@@ -17,4 +17,8 @@ export const listBoards = (
 
 export const getBoard = (boardId: string, signal?: AbortSignal) => {
   return getJson<ItemResponse<Board>>(`/boards/${boardId}`, signal)
+}
+
+export const createBoard = (input: CreateBoardInput, signal?: AbortSignal) => {
+  return postJson<ItemResponse<Board>>('/boards', input, signal)
 }
