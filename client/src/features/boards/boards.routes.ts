@@ -7,6 +7,8 @@ import { boardLoader } from './routes/board/board.loader'
 import { BoardCreatePage } from './routes/board-create/BoardCreatePage'
 import { boardCreateAction } from './routes/board-create/boardCreate.action'
 import { BOARD_ROUTE_ID } from './routes/board/board.constants'
+import { BoardEditPage } from './routes/board-edit/BoardEditPage'
+import { boardEditAction } from './routes/board-edit/boardEdit.action'
 
 export const boardRoutes: RouteObject[] = [
   {
@@ -19,7 +21,10 @@ export const boardRoutes: RouteObject[] = [
     id: BOARD_ROUTE_ID,
     path: 'boards/:boardId',
     loader: boardLoader,
-    children: [{ index: true, Component: BoardDetailPage }]
+    children: [
+      { index: true, Component: BoardDetailPage },
+      { path: 'edit', Component: BoardEditPage, action: boardEditAction }
+    ]
   },
   {
     path: 'boards/new',

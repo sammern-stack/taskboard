@@ -11,7 +11,7 @@ export const BoardListPage = () => {
 
   return (
     <section>
-      <PageHeader title="Boards" actions={CreateBoardBtn} />
+      <PageHeader title="Boards" actions={<CreateBoardBtn />} />
 
       {boards.length === 0 ? (
         <EmptyState message="No boards yet." />
@@ -25,7 +25,7 @@ export const BoardListPage = () => {
   )
 }
 
-const CreateBoardBtn = (
+const CreateBoardBtn = () => (
   <Link to="/boards/new" className={styles.newBoard}>
     New board
   </Link>

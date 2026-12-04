@@ -1,11 +1,8 @@
-import { data, type LoaderFunctionArgs } from 'react-router'
+import type { LoaderFunctionArgs } from 'react-router'
 import { getBoard } from '../../api/boards.api'
 import { ApiError } from '@/shared/api/http'
 import { isObjectId } from '@/shared/lib/objectId'
-
-const notFound = (): never => {
-  throw data('Board not found', { status: 404, statusText: 'Not Found' })
-}
+import { throwBoardNotFound } from './board.errors'
 
 export const boardLoader = async ({ request, params }: LoaderFunctionArgs) => {
   const { boardId } = params
@@ -13,13 +10,13 @@ export const boardLoader = async ({ request, params }: LoaderFunctionArgs) => {
     throw new Error('boardLoader: missing :boardId in the route path')
   }
 
-  if (!isObjectId(boardId)) notFound()
+  if (!isObjectId(boardId)) throwBoardNotFound()
 
   try {
     const { data: board } = await getBoard(boardId, request.signal)
     return { board }
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound()
+    if (error instanceof ApiError && error.status === 404) throwBoardNotFound()
     throw error
   }
 }

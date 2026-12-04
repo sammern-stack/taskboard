@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
 import { useBoard } from '../board/useBoard'
+import { PageHeader } from '@/shared/ui/PageHeader/PageHeader'
+import styles from './BoardDetailPage.module.scss'
 
 export const BoardDetailPage = () => {
   const board = useBoard()
@@ -7,8 +9,16 @@ export const BoardDetailPage = () => {
   return (
     <section>
       <Link to="/boards">{'<- All boards'}</Link>
-      <h1>Board {board.name}</h1>
-      {board.description && <p>{board.description}</p>}
+      <PageHeader title={board.name} actions={<EditBoardLink />} />
+      {board.description && (
+        <p className={styles.description}>{board.description}</p>
+      )}
     </section>
   )
 }
+
+const EditBoardLink = () => (
+  <Link to="edit" className={styles.editLink}>
+    Edit
+  </Link>
+)
