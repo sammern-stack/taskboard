@@ -1,0 +1,2 @@
+export const BOARD_NAME_MAX_LENGTH = 100
+export const BOARD_DESC_MAX_LENGTH = 500

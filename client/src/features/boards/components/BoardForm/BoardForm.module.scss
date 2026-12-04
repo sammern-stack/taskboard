@@ -27,3 +27,11 @@
 .submit {
   @include button('primary');
 }
+
+.formError {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: $radius;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
