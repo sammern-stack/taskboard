@@ -7,3 +7,4 @@ export type Board = {
 }
 
 export type CreateBoardInput = Pick<Board, 'name' | 'description'>
+export type UpdateBoardInput = Partial<CreateBoardInput>

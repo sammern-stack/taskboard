@@ -85,3 +85,11 @@ export const postJson = async <T>(
 ): Promise<T> => {
   return request<T>(path, { method: 'POST', body, signal })
 }
+
+export const patchJson = async <T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal
+): Promise<T> => {
+  return request<T>(path, { method: 'PATCH', body, signal })
+}
