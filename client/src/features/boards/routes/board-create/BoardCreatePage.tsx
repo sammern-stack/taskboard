@@ -5,7 +5,7 @@ export const BoardCreatePage = () => {
   return (
     <section>
       <PageHeader title="New board" />
-      <BoardForm />
+      <BoardForm cancelTo="/boards" />
     </section>
   )
 }

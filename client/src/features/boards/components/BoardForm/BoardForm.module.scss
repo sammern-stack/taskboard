@@ -1,0 +1,29 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: rem(560px);
+}
+
+.control {
+  @include form-control;
+}
+
+.textarea {
+  @include form-control;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.cancel {
+  @include button('secondary');
+}
+
+.submit {
+  @include button('primary');
+}
