@@ -3,7 +3,7 @@ import { BoardListPage } from './routes/board-list/BoardListPage'
 import { BoardListPageSkeleton } from './routes/board-list/boardListPageSkeleton'
 import { boardListLoader } from './routes/board-list/boardList.loader'
 import { BoardDetailPage } from './routes/board-detail/BoardDetailPage'
-import { boardDetailLoader } from './routes/board-detail/boardDetail.loader'
+import { boardLoader } from './routes/board/board.loader'
 import { BoardCreatePage } from './routes/board-create/BoardCreatePage'
 import { boardCreateAction } from './routes/board-create/boardCreate.action'
 
@@ -17,7 +17,7 @@ export const boardRoutes: RouteObject[] = [
   {
     path: 'boards/:boardId',
     Component: BoardDetailPage,
-    loader: boardDetailLoader
+    loader: boardLoader
   },
   {
     path: 'boards/new',
