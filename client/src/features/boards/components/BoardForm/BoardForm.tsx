@@ -13,9 +13,14 @@ import { getInvalidProps } from '@/shared/ui/FormField/FormField.access'
 type BoardFormProps = {
   cancelTo: string
   errors?: ValidationErrors
+  isSubmitting?: boolean
 }
 
-export const BoardForm = ({ cancelTo, errors }: BoardFormProps) => {
+export const BoardForm = ({
+  cancelTo,
+  errors,
+  isSubmitting = false
+}: BoardFormProps) => {
   const id = useId()
   const nameId = `${id}-name`
   const descId = `${id}-description`
@@ -57,7 +62,7 @@ export const BoardForm = ({ cancelTo, errors }: BoardFormProps) => {
           Cancel
         </Link>
         <button type="submit" className={styles.submit}>
-          Create board
+          {isSubmitting ? 'Creating...' : 'CreateBoard'}
         </button>
       </div>
     </Form>
