@@ -1,6 +1,7 @@
 import { ApiError } from '@/shared/api/http'
 import { redirect, type ActionFunctionArgs } from 'react-router'
 import { deleteBoard } from '../../api/boards.api'
+import { requireParam } from '@/shared/lib/requireParam'
 
 const isAlreadyDeleted = (error: unknown): boolean => {
   return error instanceof ApiError && error.status === 404
@@ -10,10 +11,7 @@ export const boardDeleteAction = async ({
   request,
   params
 }: ActionFunctionArgs) => {
-  const { boardId } = params
-  if (!boardId) {
-    throw new Error('boardDeleteAction: missing :boardId in the route path')
-  }
+  const boardId = requireParam(params, 'boardId')
 
   try {
     await deleteBoard(boardId, request.signal)

@@ -3,12 +3,10 @@ import { getBoard } from '../../api/boards.api'
 import { ApiError } from '@/shared/api/http'
 import { isObjectId } from '@/shared/lib/objectId'
 import { throwBoardNotFound } from './board.errors'
+import { requireParam } from '@/shared/lib/requireParam'
 
 export const boardLoader = async ({ request, params }: LoaderFunctionArgs) => {
-  const { boardId } = params
-  if (!boardId) {
-    throw new Error('boardLoader: missing :boardId in the route path')
-  }
+  const boardId = requireParam(params, 'boardId')
 
   if (!isObjectId(boardId)) throwBoardNotFound()
 
