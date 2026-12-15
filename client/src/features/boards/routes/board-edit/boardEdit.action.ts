@@ -6,6 +6,7 @@ import { updateBoard } from '../../api/boards.api'
 import { isValidationError, toValidationErrors } from '@/shared/api/validation'
 import { ApiError } from '@/shared/api/http'
 import { throwBoardNotFound } from '../board/board.errors'
+import { requireParam } from '@/shared/lib/requireParam'
 
 const toUpdateBoardInput = (formData: FormData): UpdateBoardInput => ({
   name: readText(formData, BOARD_FORM_FIELDS.name),
@@ -16,10 +17,7 @@ export const boardEditAction = async ({
   request,
   params
 }: ActionFunctionArgs) => {
-  const { boardId } = params
-  if (!boardId) {
-    throw new Error('boardEditAction: missing :boardId in the route path')
-  }
+  const boardId = requireParam(params, 'boardId')
 
   const formData = await request.formData()
   const input = toUpdateBoardInput(formData)
