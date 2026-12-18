@@ -6,8 +6,7 @@ import {
   BOARD_LIST_MAX_LIMIT,
   BOARD_NAME_MAX_LENGTH
 } from './boards.constants.js'
-
-const NUMBER = /^\d+$/
+import { createListQuerySchema } from '../../shared/schemas/pagination.schema.js'
 
 export const createBoardSchema = z.strictObject({
   name: z.string().trim().min(1).max(BOARD_NAME_MAX_LENGTH),
@@ -20,28 +19,10 @@ export const updateBoardSchema = createBoardSchema
     error: 'Provide at least one field to update'
   })
 
-type QueryOpts = 'page' | 'limit'
-const positiveIntQuery = (name: QueryOpts, max?: number) => {
-  const defaultQuery =
-    name === 'page' ? BOARD_LIST_DEFAULT_PAGE : BOARD_LIST_DEFAULT_LIMIT
-
-  return z
-    .string()
-    .refine((val) => val !== '', 'Value cannot be empty')
-    .trim()
-    .regex(NUMBER, `${name} must be a valid number`)
-    .transform(Number)
-    .pipe(
-      max === undefined
-        ? z.number().int().min(1)
-        : z.number().int().min(1).max(max)
-    )
-    .default(defaultQuery)
-}
-
-export const listBoardsQuerySchema = z.strictObject({
-  page: positiveIntQuery('page'),
-  limit: positiveIntQuery('limit', BOARD_LIST_MAX_LIMIT)
+export const listBoardsQuerySchema = createListQuerySchema({
+  defaultPage: BOARD_LIST_DEFAULT_PAGE,
+  defaultLimit: BOARD_LIST_DEFAULT_LIMIT,
+  maxLimit: BOARD_LIST_MAX_LIMIT
 })
 
 export type CreateBoardInput = z.infer<typeof createBoardSchema>
