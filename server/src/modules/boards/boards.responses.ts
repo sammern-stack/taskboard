@@ -1,7 +1,8 @@
 import { z } from 'zod'
+import { objectIdSchema } from '../../shared/schemas/objectId.schema.js'
 
 export const boardResponseSchema = z.object({
-  id: z.string().regex(/^[0-9a-fA-F]{24}$/),
+  id: objectIdSchema,
   name: z.string(),
   description: z.string().optional(),
   createdAt: z.iso.datetime(),

@@ -7,7 +7,6 @@ import {
   BOARD_NAME_MAX_LENGTH
 } from './boards.constants.js'
 
-const MONGODB_ID = /^[0-9a-fA-F]{24}$/
 const NUMBER = /^\d+$/
 
 export const createBoardSchema = z.strictObject({
@@ -20,10 +19,6 @@ export const updateBoardSchema = createBoardSchema
   .refine((data) => Object.keys(data).length > 0, {
     error: 'Provide at least one field to update'
   })
-
-export const boardIdParamSchema = z.strictObject({
-  id: z.string().regex(MONGODB_ID, 'Invalid Mongodb id')
-})
 
 type QueryOpts = 'page' | 'limit'
 const positiveIntQuery = (name: QueryOpts, max?: number) => {
@@ -51,5 +46,4 @@ export const listBoardsQuerySchema = z.strictObject({
 
 export type CreateBoardInput = z.infer<typeof createBoardSchema>
 export type UpdateBoardInput = z.infer<typeof updateBoardSchema>
-export type BoardIdParam = z.infer<typeof boardIdParamSchema>
 export type ListBoardsQuery = z.infer<typeof listBoardsQuerySchema>

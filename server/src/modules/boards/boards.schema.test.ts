@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import {
   createBoardSchema,
   updateBoardSchema,
-  boardIdParamSchema,
   listBoardsQuerySchema
 } from './boards.schema.js'
+import { idParamSchema } from '../../shared/schemas/objectId.schema.js'
 
 const invalidStringValues = [
   ['empty string', ''],
@@ -165,17 +165,17 @@ describe('validate using updateBoardSchema', () => {
   })
 })
 
-describe('validate using boardIdParamSchema', () => {
+describe('validate using idParamSchema', () => {
   it('a valid mongodb ObjectId should pass', () => {
     const input = { id: '507f1f77bcf86cd799439011' }
-    const result = boardIdParamSchema.safeParse(input)
+    const result = idParamSchema.safeParse(input)
     expect(result.success).toBeTruthy()
     expect(result.data).toEqual(input)
   })
 
   it('an invalid mongodb ObjectId should fail', () => {
     const input = { id: 'an-invalid-mongodb-id' }
-    const result = boardIdParamSchema.safeParse(input)
+    const result = idParamSchema.safeParse(input)
     expect(result.success).toBeFalsy()
   })
 })
