@@ -23,7 +23,7 @@ const positiveIntQuery = (
     .default(defaultQuery)
 }
 
-type ListQuerySchema = {
+type ListQueryOptions = {
   defaultPage: number
   defaultLimit: number
   maxLimit: number
@@ -33,7 +33,7 @@ export const createListQuerySchema = ({
   defaultPage,
   defaultLimit,
   maxLimit
-}: ListQuerySchema) => {
+}: ListQueryOptions) => {
   return z.strictObject({
     page: positiveIntQuery('page', defaultPage),
     limit: positiveIntQuery('limit', defaultLimit, maxLimit)
