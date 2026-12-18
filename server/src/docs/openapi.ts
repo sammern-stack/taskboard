@@ -7,7 +7,6 @@ import {
 } from '../modules/boards/boards.responses.js'
 import { errorResponseSchema } from '../shared/schemas/error.response.js'
 import {
-  boardIdParamSchema,
   createBoardSchema,
   updateBoardSchema
 } from '../modules/boards/boards.schema.js'
@@ -16,6 +15,7 @@ import {
   BOARD_LIST_DEFAULT_PAGE,
   BOARD_LIST_MAX_LIMIT
 } from '../modules/boards/boards.constants.js'
+import { idParamSchema } from '../shared/schemas/objectId.schema.js'
 
 const toOpenApiSchema = (
   schema: z.ZodType,
@@ -32,7 +32,7 @@ const boardIdParameter: OpenAPIV3_1.ParameterObject = {
   required: true,
   description: 'A 24-character hexadecimal board ID',
   schema: toOpenApiSchema(
-    boardIdParamSchema.shape.id
+    idParamSchema.shape.id
   ) as OpenAPIV3.ParameterObject['schema']
 }
 

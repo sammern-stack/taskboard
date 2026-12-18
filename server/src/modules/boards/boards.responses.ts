@@ -1,7 +1,9 @@
 import { z } from 'zod'
+import { objectIdSchema } from '../../shared/schemas/objectId.schema.js'
+import { paginationMetaSchema } from '../../shared/schemas/pagination.schema.js'
 
 export const boardResponseSchema = z.object({
-  id: z.string().regex(/^[0-9a-fA-F]{24}$/),
+  id: objectIdSchema,
   name: z.string(),
   description: z.string().optional(),
   createdAt: z.iso.datetime(),
@@ -14,12 +16,7 @@ export const boardEnvelopeSchema = z.object({
 
 export const boardListEnvelopeSchema = z.object({
   data: z.array(boardResponseSchema),
-  meta: z.object({
-    page: z.number(),
-    limit: z.number(),
-    total: z.number(),
-    totalPages: z.number()
-  })
+  meta: paginationMetaSchema
 })
 
 export type BoardResponse = z.infer<typeof boardResponseSchema>

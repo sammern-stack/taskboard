@@ -3,11 +3,11 @@ import type { BoardService } from './boards.service.js'
 import { createBoardController } from './boards.controller.js'
 import { validate } from '../../shared/middleware/validate.js'
 import {
-  boardIdParamSchema,
   createBoardSchema,
   updateBoardSchema,
   listBoardsQuerySchema
 } from './boards.schema.js'
+import { idParamSchema } from '../../shared/schemas/objectId.schema.js'
 
 export function createBoardRouter(service: BoardService) {
   const router = Router()
@@ -20,13 +20,13 @@ export function createBoardRouter(service: BoardService) {
 
   router
     .route('/:id')
-    .get(validate(boardIdParamSchema, 'params'), controller.getOne)
+    .get(validate(idParamSchema, 'params'), controller.getOne)
     .patch(
-      validate(boardIdParamSchema, 'params'),
+      validate(idParamSchema, 'params'),
       validate(updateBoardSchema),
       controller.update
     )
-    .delete(validate(boardIdParamSchema, 'params'), controller.remove)
+    .delete(validate(idParamSchema, 'params'), controller.remove)
 
   return router
 }
